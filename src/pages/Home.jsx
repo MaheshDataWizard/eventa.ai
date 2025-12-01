@@ -4,7 +4,6 @@ import { Toaster } from "react-hot-toast";
 import ContactUs from "../components/ContactUs";
 import Footer from "../components/Footer";
 import Gallery from "../components/Gallery";
-import PhotoGallery from "../components/PhotoGallery";
 
 const App = () => {
   const dotRef = useRef(null);
@@ -62,14 +61,14 @@ const App = () => {
         {/* Custom cursor Ring */}
         <div
           ref={outlineRef}
-          className="fixed top-0 left-0 size-10 rounded-full border border-primary pointer-events-none z-[9999]"
+          className="fixed top-0 left-0 size-10 rounded-full border border-primary pointer-events-none z-9999"
           style={{ transition: "transform 0.1s ease-out" }}
         ></div>
 
         {/* Custom Cursor Dot */}
         <div
           ref={dotRef}
-          className="fixed top-0 left-0 size-3 rounded-full bg-primary pointer-events-none z-[9999] "
+          className="fixed top-0 left-0 size-3 rounded-full bg-primary pointer-events-none z-9999"
         ></div>
       </div>
     </>
