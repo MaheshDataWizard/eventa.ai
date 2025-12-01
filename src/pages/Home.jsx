@@ -3,6 +3,7 @@ import Navbar from "../components/Navbar";
 import { Toaster } from "react-hot-toast";
 import ContactUs from "../components/ContactUs";
 import Footer from "../components/Footer";
+import Gallery from "../assets/Gallery";
 
 const App = () => {
   const dotRef = useRef(null);
@@ -52,6 +53,7 @@ const App = () => {
       <div className="dark:bg-black relative">
         <Toaster />
         <Navbar theme={theme} setTheme={setTheme} />
+        <Gallery />
         <ContactUs />
         <Footer theme={theme} />
 
