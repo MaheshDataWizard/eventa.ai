@@ -17,7 +17,7 @@ const currentPhotos = photos.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
 
 return (
-<div className="min-h-screen bg-black p-6">
+<div className="min-h-screen bg-white dark:bg-black dark:text-white p-6">
 <h1 className="text-center text-white text-3xl font-bold mb-6">
 Event Gallery
 </h1>

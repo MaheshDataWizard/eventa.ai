@@ -7,7 +7,7 @@ return (
 <button
 onClick={() => onPageChange(currentPage - 1)}
 disabled={currentPage === 1}
-className="px-4 py-2 bg-gray-800 text-white rounded-lg disabled:bg-gray-500"
+className="px-4 py-2 bg-white text-white rounded-lg disabled:bg-gray-500"
 >
 Prev
 </button>

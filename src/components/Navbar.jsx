@@ -38,7 +38,7 @@ const Navbar = ({ theme, setTheme }) => {
         >
           Home
         </a>
-        <a
+        {/* <a
           onClick={() => setSideBarOpen(false)}
           href="#services"
           className="sm:hover:border-b"
@@ -51,7 +51,7 @@ const Navbar = ({ theme, setTheme }) => {
           className="sm:hover:border-b"
         >
           Our Work
-        </a>
+        </a> */}
         <a
           onClick={() => setSideBarOpen(false)}
           href="#contact-us"
