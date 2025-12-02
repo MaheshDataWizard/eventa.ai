@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ThemeToggleBtn from "./ThemeToggleBtn";
-
+import axios from "axios";
 const Login = () => {
   const navigate = useNavigate();
 
@@ -9,56 +9,88 @@ const Login = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [theme, setTheme] = useState(
-    localStorage.getItem("theme") ? localStorage.getItem("theme") : "light"
-  );
+  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
 
-  // Apply theme to <html>
+  //------------------------------------
+  // HANDLE LOGIN / REGISTER SUBMIT
+  //------------------------------------
+  const onSubmitHandler = async (e) => {
+    e.preventDefault();
+
+    try {
+      let response;
+
+      if (state === "register") {
+        response = await axios.post("http://localhost:5000/api/user/register", {
+          name,
+          email,
+          password,
+        });
+      } else {
+        response = await axios.post("http://localhost:5000/api/user/login", {
+          email,
+          password,
+        });
+      }
+
+      if (response.data.success) {
+        navigate("/dashboard");
+      } else {
+        alert(response.data.message || "Something went wrong");
+      }
+    } catch (error) {
+      alert(error.response?.data?.message || error.message);
+    }
+  };
+
+  //------------------------------------
+  // APPLY THEME
+  //------------------------------------
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
+    localStorage.setItem("theme", theme);
   }, [theme]);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-start bg-white dark:bg-gray-900 transition-colors duration-300 pt-12">
-
-      {/* TOP BAR → Back Button + Theme Toggle */}
+      {/* TOP BAR */}
       <div className="w-full flex justify-between items-center px-6">
-
-        {/* Back Button */}
         <button
           onClick={() => navigate(-1)}
           className="text-gray-700 dark:text-gray-300 hover:text-indigo-500 
           transition-colors text-sm flex items-center gap-2"
         >
-          <svg 
-            xmlns="http://www.w3.org/2000/svg" 
-            fill="none" 
-            viewBox="0 0 24 24" 
-            strokeWidth="1.5" 
-            stroke="currentColor" 
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth="1.5"
+            stroke="currentColor"
             className="w-5 h-5"
           >
-            <path 
-              strokeLinecap="round" 
-              strokeLinejoin="round" 
-              d="M15.75 19.5L8.25 12l7.5-7.5" 
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M15.75 19.5L8.25 12l7.5-7.5"
             />
           </svg>
           Back
         </button>
 
-        {/* Theme Toggle */}
         <ThemeToggleBtn theme={theme} setTheme={setTheme} />
       </div>
 
-      {/* CARD */}
-      <form className="
-        flex flex-col gap-5 mx-auto mt-10 items-start 
-        p-8 py-10 w-80 sm:w-[380px] rounded-2xl shadow-lg
-        border border-gray-300 dark:border-gray-700
-        bg-white/60 dark:bg-gray-800/60 backdrop-blur-xl
-        transition-colors duration-300
-      ">
+      {/* FORM CARD */}
+      <form
+        onSubmit={onSubmitHandler}
+        className="
+          flex flex-col gap-5 mx-auto mt-10 items-start 
+          p-8 py-10 w-80 sm:w-[380px] rounded-2xl shadow-lg
+          border border-gray-300 dark:border-gray-700
+          bg-white/60 dark:bg-gray-800/60 backdrop-blur-xl
+          transition-colors duration-300
+        "
+      >
         <p className="text-3xl font-semibold m-auto text-gray-900 dark:text-white">
           <span className="text-indigo-500">
             {state === "login" ? "User" : "New"}
@@ -113,7 +145,7 @@ const Login = () => {
           />
         </div>
 
-        {/* Switch Between Login/Register */}
+        {/* SWITCH BETWEEN LOGIN/REGISTER */}
         {state === "register" ? (
           <p className="text-gray-700 dark:text-gray-300 text-sm">
             Already have an account?{" "}
@@ -136,8 +168,9 @@ const Login = () => {
           </p>
         )}
 
-        {/* Submit Button */}
+        {/* SUBMIT BUTTON */}
         <button
+          type="submit"
           className="bg-indigo-500 hover:bg-indigo-600 transition-all 
           text-white w-full py-2 rounded-md cursor-pointer text-sm font-medium"
         >
