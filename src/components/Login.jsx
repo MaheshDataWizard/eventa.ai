@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ThemeToggleBtn from "./ThemeToggleBtn";
+import { useAppContext } from "../context/AppContext";
 
 const Login = () => {
-  const navigate = useNavigate();
-
   const [state, setState] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -12,12 +11,13 @@ const Login = () => {
   const [theme, setTheme] = useState(
     localStorage.getItem("theme") ? localStorage.getItem("theme") : "light"
   );
+const { setIsLoggedIn, navigate } = useAppContext();
 
-  // Apply theme to <html>
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-  }, [theme]);
-
+const onSubmitHandler = (e) =>{
+  e.preventDefault();
+  setIsLoggedIn(true);
+  navigate('/create-event')
+}
   return (
     <div className="min-h-screen flex flex-col items-center justify-start bg-white dark:bg-gray-900 transition-colors duration-300 pt-12">
 
@@ -52,13 +52,13 @@ const Login = () => {
       </div>
 
       {/* CARD */}
-      <form className="
+      <form onSubmit={onSubmitHandler} className="
         flex flex-col gap-5 mx-auto mt-10 items-start 
         p-8 py-10 w-80 sm:w-[380px] rounded-2xl shadow-lg
         border border-gray-300 dark:border-gray-700
         bg-white/60 dark:bg-gray-800/60 backdrop-blur-xl
         transition-colors duration-300
-      ">
+      "> 
         <p className="text-3xl font-semibold m-auto text-gray-900 dark:text-white">
           <span className="text-indigo-500">
             {state === "login" ? "User" : "New"}

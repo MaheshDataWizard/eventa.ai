@@ -1,3 +1,4 @@
+import { motion } from "framer-motion"; // <-- make sure this is imported
 
 // --- Main Gallery Component ---
 const PhotoGallery = () => {
@@ -13,8 +14,20 @@ const PhotoGallery = () => {
       <h1 className="text-2xl font-bold mb-6 text-center">Photo Gallery</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-        {displayedPhotos.map((photo) => (
-          <PhotoCard key={photo.id} photo={photo} />
+        {displayedPhotos.map((photo, index) => (
+          <motion.div
+            key={photo.id}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 1,
+              delay: index * 5, // smooth stagger
+            }}
+            viewport={{ once: true }}
+            className="hover:scale-105 duration-500 transition-all cursor-pointer"
+          >
+            <PhotoCard photo={photo} />
+          </motion.div>
         ))}
       </div>
 
