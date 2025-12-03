@@ -1,11 +1,11 @@
 import { useState } from "react";
 import axios from "axios";
+
 const UploadPhotos = () => {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Handle file selection
   const handleFileChange = (e) => {
     const f = e.target.files[0];
     if (!f) return;
@@ -14,21 +14,27 @@ const UploadPhotos = () => {
     setPreview(URL.createObjectURL(f));
   };
 
-  // Upload file to server
   const uploadToServer = async () => {
     if (!file) return alert("Please select a file");
 
     try {
       setLoading(true);
       const formData = new FormData();
-      formData.append("image", file);
+      formData.append("images", file); 
+      const res = await axios.post(
+        "http://localhost:5000/api/upload",
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
 
-      await axios.post("http://localhost:5000/api/upload", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      alert(res.data.message);
+      alert(`✅ Uploaded! ${res.data.count || 1} image(s) to R2`);
+      // Reset form
+      setFile(null);
+      setPreview("");
     } catch (error) {
+      console.error(error);
       alert(error.response?.data?.message || "Upload failed");
     } finally {
       setLoading(false);

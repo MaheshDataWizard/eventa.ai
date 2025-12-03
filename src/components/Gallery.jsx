@@ -12,10 +12,9 @@ const Gallery = () => {
   useEffect(() => {
     const fetchImages = async () => {
       try {
-        // ✅ FIXED: Added bucket param
         const res = await fetch("http://localhost:5000/api/images?bucket=app-images-bucket");
         const data = await res.json();
-
+        console.log({...data})
         if (data.success) {
           const formatted = data.images.map((img, index) => ({
             id: index + 1,
@@ -43,7 +42,7 @@ const Gallery = () => {
 
   return (
     <div className="min-h-screen bg-white dark:bg-black dark:text-white p-6">
-      <h1 className="text-center text-3xl font-bold mb-6 bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent">
+      <h1 className="text-center text-3xl font-bold mb-6 bg-linear-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent">
         Event Gallery
       </h1>
 
