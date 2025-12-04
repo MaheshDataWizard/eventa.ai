@@ -1,8 +1,8 @@
 // components/PhotoCardWithPayment.jsx
 import React, { useState } from "react";
-import PhotoCard from "../components/PhotoCard";
+import PhotoCard from "./PhotoCard";
 import PaymentForm from "../pages/dashboard/PaymentForm";
-import { downloadFileFromUrl } from "./downloadFile";
+import { downloadFileFromUrl } from "../utils/downloadFile";
 import { useAppContext } from "../context/AppContext";
 
 const PhotoCardWithPayment = ({ photo }) => {
