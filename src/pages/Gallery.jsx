@@ -80,7 +80,7 @@ const Gallery = ({ shareCode }) => {  // ✅ Pass shareCode from route params
     <div className="min-h-screen bg-white dark:bg-black dark:text-white p-6">
       {/* ✅ Event Header */}
       {eventInfo && (
-        <div className="mb-8 p-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl text-white">
+        <div className="mb-8 p-6 bg-linear-to-r from-blue-500 to-purple-600 rounded-xl text-white">
           <h1 className="text-3xl font-bold mb-2">{eventInfo.eventName}</h1>
           <p className="text-lg opacity-90">by {eventInfo.photographer}</p>
           <p className="text-sm opacity-75 mt-1">

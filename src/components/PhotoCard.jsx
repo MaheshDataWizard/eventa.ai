@@ -50,8 +50,8 @@ const PhotoCard = ({ photo, onClick }) => {
         />
       </button>
 
-      {/* ✅ FIX 2: Tailwind gradient syntax */}
-      <div className="p-3 text-center text-sm font-medium bg-gradient-to-t from-black/40 to-transparent text-white truncate">
+      {/* ✅ FIX 2: Tailwind linear syntax */}
+      <div className="p-3 text-center text-sm font-medium bg-linear-to-t from-black/40 to-transparent text-white truncate">
         {photo.title}
       </div>
     </div>

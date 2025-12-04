@@ -68,7 +68,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-start bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 pt-12">
+    <div className="min-h-screen flex flex-col items-center justify-start bg-linear-to-br from-indigo-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 pt-12">
       {/* Top Bar */}
       <div className="w-full flex justify-between items-center px-6">
         <button
@@ -83,7 +83,7 @@ const Login = () => {
       {/* Photographer Form */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-5 mx-auto mt-16 items-start p-8 py-12 w-96 rounded-3xl shadow-2xl border border-gray-200 dark:border-gray-700 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl">
         <div className="text-center w-full mb-8">
-          <h1 className="text-4xl font-black bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+          <h1 className="text-4xl font-black bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
             {state === "login" ? "Photographer" : "Join as"}
           </h1>
           <p className="text-gray-600 dark:text-gray-400 mt-2 text-sm">
@@ -159,7 +159,7 @@ const Login = () => {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 disabled:opacity-50 text-white py-3 rounded-xl font-semibold text-lg transition-all duration-200"
+          className="w-full bg-linear-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 disabled:opacity-50 text-white py-3 rounded-xl font-semibold text-lg transition-all duration-200"
         >
           {loading ? "Processing..." : (state === "register" ? "Create Account" : "Sign In")}
         </button>

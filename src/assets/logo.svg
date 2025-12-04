@@ -4,9 +4,9 @@
 <path d="M13.2371 0H31.2418L18.0047 19.62H0L13.2371 0Z" fill="#147AFF"/>
 <path d="M14.0333 21.4396L8.90625 29.0389H27.765L41.0021 9.41895H27.0832L18.9731 21.4396H14.0333Z" fill="#5044E5"/>
 <defs>
-<linearGradient id="paint0_linear_8790_4618" x1="45" y1="14.5" x2="167" y2="14.5" gradientUnits="userSpaceOnUse">
+<linearlinear id="paint0_linear_8790_4618" x1="45" y1="14.5" x2="167" y2="14.5" linearUnits="userSpaceOnUse">
 <stop stop-color="#147AFF"/>
 <stop offset="1" stop-color="#5044E5"/>
-</linearGradient>
+</linearlinear>
 </defs>
 </svg>
