@@ -8,38 +8,59 @@ export const AppContext = createContext();
 export const AppContextProvider = ({ children }) => {
   const [cartItem, setCartItem] = useState([]);
   const [showPayment, setShowPayment] = useState(false);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(
+    localStorage.getItem("user")
+      ? JSON.parse(localStorage.getItem("user"))
+      : null
+  );
   const [loading, setLoading] = useState(true);
+  const [theme, setTheme] = useState(
+    localStorage.getItem("theme") || "light"
+  );
+
   const navigate = useNavigate();
 
-  // ✅ Check auth on app load
+  // Restore user on load + verify session
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const response = await axios.get("http://localhost:5000/api/user/profile", {
-          withCredentials: true
-        });
-        if (response.data.success) {
-          setUser(response.data.user);
+        const { data } = await axios.get(
+          "http://localhost:5000/api/user/profile",
+          { withCredentials: true }
+        );
+
+        if (data.success) {
+          setUser(data.user);
+          localStorage.setItem("user", JSON.stringify(data.user));
         }
       } catch (error) {
         console.log("Not authenticated");
+        setUser(null);
+        localStorage.removeItem("user");
       } finally {
         setLoading(false);
       }
     };
+
     checkAuth();
   }, []);
 
   const value = {
-    cartItem, setCartItem,
-    showPayment, setShowPayment,
-    user, setUser,
+    cartItem,
+    setCartItem,
+    showPayment,
+    setShowPayment,
+    user,
+    setUser,
     loading,
-    navigate
+    navigate,
+    theme,
+    setTheme,
   };
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={value}>{children}</AppContext.Provider>
+  );
 };
 
 export const useAppContext = () => useContext(AppContext);

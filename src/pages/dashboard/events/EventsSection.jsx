@@ -16,8 +16,7 @@ const EventsSection = ({ events, loading, setShowCreateEvent }) => {
 
         <button
           onClick={() => setShowCreateEvent(true)}
-          className="bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 
-                     hover:to-green-700 text-white px-8 py-3 rounded-xl font-semibold shadow-lg"
+          className="text-black dark:text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:scale-115 duration-500 border-2 border-black dark:border-white"
         >
           + Create Event
         </button>
@@ -34,7 +33,7 @@ const EventsSection = ({ events, loading, setShowCreateEvent }) => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {events.map((event) => (
-            <EventCard key={event._id} event={event} />
+            <EventCard key={event.id} event={event} />
           ))}
         </div>
       )}

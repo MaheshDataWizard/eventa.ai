@@ -11,6 +11,8 @@ import { useAppContext } from "./context/AppContext";
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAppContext();
+
+  console.log({...user})
   return user ? children : <Navigate to="/login" />;
 };
 

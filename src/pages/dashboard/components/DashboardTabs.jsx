@@ -4,8 +4,8 @@ import React from "react";
 const DashboardTabs = ({ activeTab, setActiveTab }) => {
   const tabClass = (tab) =>
     activeTab === tab
-      ? "bg-linear-to-r from-indigo-500 to-purple-600 text-white shadow-lg"
-      : "text-gray-700 dark:text-gray-300 hover:text-indigo-600";
+      ? "text-black dark:text-white shadow-lg"
+      : "text-gray-700 hover:scale-110 hover:text-black duration-500";
 
   return (
     <div className="max-w-6xl mx-auto bg-white dark:bg-gray-800 rounded-xl p-1 shadow-lg mb-8">

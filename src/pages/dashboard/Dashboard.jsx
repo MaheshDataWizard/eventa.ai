@@ -9,7 +9,6 @@ import EventsSection from "./events/EventsSection";
 import PaymentsSection from "./payments/PaymentsSection";
 import PaymentSettings from "./settings/PaymentSettings";
 import CreateEventModal from "./events/CreateEventModal";
-
 const Dashboard = () => {
   const { user, setUser, navigate } = useAppContext();
   const [events, setEvents] = useState([]);
@@ -23,10 +22,10 @@ const Dashboard = () => {
     const fetchEvents = async () => {
       try {
         const res = await axios.get("http://localhost:5000/api/events", {
-          withCredentials: true
+          withCredentials: true,
         });
 
-        console.log("Response : ",res.data)
+        console.log("Response : ", res.data);
         if (res.data.success) {
           setEvents(res.data.events);
         }
@@ -40,27 +39,22 @@ const Dashboard = () => {
   }, [user]);
 
   const logout = async () => {
-    await axios.post("http://localhost:5000/api/user/logout", {}, { withCredentials: true });
+    localStorage.removeItem(user);
     setUser(null);
     navigate("/login");
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 px-6 py-6">
-      
-      <DashboardHeader 
-        user={user} 
-        logout={logout} 
-        events={events} 
-      />
+    <div className="min-h-screen bg-gray-50 dark:bg-black px-6 py-6">
+      <DashboardHeader user={user} logout={logout} events={events} />
 
       <DashboardTabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
       {activeTab === "events" && (
-        <EventsSection 
-          events={events} 
-          loading={loading} 
-          setShowCreateEvent={setShowCreateEvent} 
+        <EventsSection
+          events={events}
+          loading={loading}
+          setShowCreateEvent={setShowCreateEvent}
         />
       )}
 
@@ -71,7 +65,6 @@ const Dashboard = () => {
       {showCreateEvent && (
         <CreateEventModal onClose={() => setShowCreateEvent(false)} />
       )}
-
     </div>
   );
 };

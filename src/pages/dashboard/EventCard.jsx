@@ -14,7 +14,7 @@ const EventCard = ({ event }) => {
       className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden border border-gray-100"
     >
       {/* Event banner */}
-      <div className="h-40 bg-linear-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white">
+      <div className="h-40  flex items-center justify-center text-white">
         <p className="text-2xl font-semibold">{event.eventName}</p>
       </div>
 
@@ -36,7 +36,7 @@ const EventCard = ({ event }) => {
       <div className="p-6 pt-0 flex gap-4">
         <button
           onClick={() => navigate(`/event/${event.shareCode}`)}
-          className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl font-medium"
+          className="flex-1  text-white py-2 rounded-xl font-medium"
         >
           View
         </button>
