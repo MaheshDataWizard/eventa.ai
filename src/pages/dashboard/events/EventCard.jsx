@@ -1,59 +1,80 @@
-// pages/dashboard/events/EventCard.jsx
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "motion/react";
 import { useNavigate } from "react-router-dom";
+import QRModal from "../../../components/QRModal";
 
 const EventCard = ({ event }) => {
   const navigate = useNavigate();
+  const [showQRModal, setShowQRModal] = useState(false);
+
+  // defensive: ensure shareCode exists
+  const shareUrl = `${window.location.origin}/event/${event?.shareCode ?? ""}`;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="bg-white dark:bg-gray-800 my-5 mx-8 rounded-2xl shadow-lg overflow-hidden border-2 border-black dark:border-white py-4 hover:scale-115 duration-500"
-    >
-      {/* Event banner */}
-      <div className="flex items-center justify-center text-black dark:text-white ">
-        <p className="text-2xl font-semibold">{event.eventName}</p>
-      </div>
-
-      <div className="p-6 space-y-2">
-        <p className="text-gray-600 dark:text-gray-300">
-          <span className="font-semibold">Date:</span>{" "}
-          {new Date(event.eventDate).toLocaleDateString()}
-        </p>
-
-        <p className="text-gray-600 dark:text-gray-300">
-          <span className="font-semibold">Location:</span> {event.location}
-        </p>
-
-        <p className="text-gray-600 dark:text-gray-300">
-          <span className="font-semibold">Invite Code:</span> {event.shareCode}
-        </p>
-      </div>
-
-      {/* Buttons */}
-      <div className="p-8 pt-0 flex gap-10">
-        <button
-          onClick={() => navigate(`/event/${event.shareCode}`)}
-          className="flex-1  text-black dark:text-white py-2 rounded-xl font-medium border-2 border-black dark:border-white "
+    <>
+      {" "}
+      {!showQRModal ? (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="bg-white dark:bg-gray-800 my-6 mx-6 rounded-2xl shadow-lg overflow-hidden border border-gray-300 dark:border-gray-600 p-5 hover:scale-105 duration-300"
         >
-          View
-        </button>
+          {/* Event Title */}
+          <div className="flex items-center justify-center mb-4">
+            <p className="text-2xl font-bold text-black dark:text-white">
+              {event?.eventName}
+            </p>
+          </div>
 
-        <button
-          onClick={() =>
-            navigator.clipboard.writeText(
-              `${window.location.origin}/event/${event.shareCode}`
-            )
-          }
-          className="flex-1 text-black dark:text-white rounded-xl font-medium border-2 border-black dark:border-white"
-        >
-          Share
-        </button>
-      </div>
-    </motion.div>
+          {/* Event Info */}
+          <div className="space-y-2 text-gray-700 dark:text-gray-300">
+            <p>
+              <span className="font-semibold">Date:</span>{" "}
+              {event?.eventDate
+                ? new Date(event.eventDate).toLocaleDateString()
+                : "-"}
+            </p>
+
+            <p>
+              <span className="font-semibold">Location:</span>{" "}
+              {event?.location ?? "-"}
+            </p>
+
+            <p>
+              <span className="font-semibold">Invite Code:</span>{" "}
+              {event?.shareCode ?? "-"}
+            </p>
+          </div>
+
+          {/* Buttons */}
+          <div className="flex gap-4 mt-6">
+            <button
+              onClick={() => navigate(`/event/${event?.shareCode ?? ""}`)}
+              className="flex-1 text-black dark:text-white py-3 px-6 rounded-xl font-semibold border border-gray-800 dark:border-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 shadow-md hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200"
+            >
+              View
+            </button>
+
+            <button
+              onClick={() => setShowQRModal(true)}
+              className="flex-1 bg-gradient-to-r from-green-500 to-green-600 text-white py-3 px-6 rounded-xl font-semibold shadow-md hover:shadow-xl transform hover:-translate-y-1 hover:from-green-600 hover:to-green-700 transition-all duration-200"
+            >
+              Share QR
+            </button>
+          </div>
+
+          {/* QR Modal */}
+        </motion.div>
+      ) : (
+        <QRModal
+          isOpen={showQRModal}
+          onClose={() => setShowQRModal(false)}
+          shareUrl={shareUrl}
+          eventName={event?.eventName ?? ""}
+        />
+      )}
+    </>
   );
 };
 
