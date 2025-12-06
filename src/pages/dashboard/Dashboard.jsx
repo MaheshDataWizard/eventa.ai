@@ -24,8 +24,6 @@ const Dashboard = () => {
         const res = await axios.get("http://localhost:5000/api/events", {
           withCredentials: true,
         });
-
-        console.log("Response : ", res.data);
         if (res.data.success) {
           setEvents(res.data.events);
         }
