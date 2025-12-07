@@ -25,7 +25,7 @@ const PhotoCard = ({ photo, onClick }) => {
       </button>
 
       {/* PHOTO TITLE */}
-      <div className="p-3 text-center text-sm font-medium bg-gradient-to-t from-black/20 to-transparent text-white truncate">
+      <div className="p-3 text-center text-sm font-medium bg-linear-to-t from-black/20 to-transparent text-white truncate">
         {photo.title}
       </div>
     </div>
