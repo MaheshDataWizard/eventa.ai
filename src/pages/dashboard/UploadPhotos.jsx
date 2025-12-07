@@ -104,7 +104,7 @@ const UploadPhotos = () => {
           disabled={loading}
           className="
             mt-6 w-full py-2 rounded-lg text-white
-            bg-indigo-600 hover:bg-indigo-700
+            
             disabled:bg-indigo-400
             transition-all
           "

@@ -1,58 +1,66 @@
+// Gallery.jsx
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 import PhotoCardWithPayment from "../components/PhotoCardWithPayment.jsx";
 import Pagination from "../components/Pagination.jsx";
+import { useParams } from "react-router-dom";
 
 const ITEMS_PER_PAGE = 12;
 
-const Gallery = ({ shareCode }) => {  // ✅ Pass shareCode from route params
+const Gallery = () => {
   const [photos, setPhotos] = useState([]);
   const [eventInfo, setEventInfo] = useState(null);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { shareCode } = useParams();
+
+  // ✅ NEW: local cart for this gallery
+  const [selectedPhotos, setSelectedPhotos] = useState([]);
+  const [isPaying, setIsPaying] = useState(false);
+
+  const PHOTO_PRICE = 10; // ₹10 per photo (example)
+  const totalAmount = selectedPhotos.length * PHOTO_PRICE;
 
   useEffect(() => {
     const fetchPublicGallery = async () => {
+      console.log("ShareCode from params:", shareCode); // ✅ Debug
       if (!shareCode) return;
-      
+
       try {
         setLoading(true);
         setError(null);
-        
-        // ✅ NEW: Public gallery API (no login required!)
-        const res = await fetch(
+
+        const { data } = await axios.get(
           `http://localhost:5000/api/public/gallery/${shareCode}`,
-          { credentials: 'include' }  // For cookies if needed
+          { withCredentials: true }
         );
-        
-        const data = await res.json();
-        console.log("Gallery data:", data);
-        
+
         if (data.success) {
-          // ✅ Event info
           setEventInfo({
-            eventName: data.event.name || data.event.eventName,
+            eventName: data.event.eventName,
             photographer: data.event.photographer,
-            photosCount: data.photosCount || data.event.photosCount
+            photosCount: data.event.photosCount,
           });
-          
-          // ✅ Format photos
-          const formatted = data.images.map((img, index) => ({
-            id: index + 1,
-            title: img.key.split('/').pop() || `Photo ${index + 1}`,
-            url: img.url,
+
+          const formatted = data.images.map((img, i) => ({
+            id: i + 1,
+            title: img.key.split("/").pop(),
+            // ✅ Proxy fix for R2 CORS (from previous fix)
+            url: `http://localhost:5000/api/images/proxy/${img.key}`,
             size: img.size,
-            key: img.key,  // For payment + download
-            eventId: shareCode  // For payment context
+            key: img.key,
+            eventId: shareCode,
           }));
 
           setPhotos(formatted);
+          console.log("Photos loaded:", formatted.length); // ✅ Debug
         } else {
-          setError(data.message || "Failed to load gallery");
+          setError(data.message);
         }
-      } catch (error) {
-        console.error("Gallery fetch error:", error);
-        setError("Failed to connect to backend");
+      } catch (err) {
+        console.error(err);
+        setError("Backend connection failed");
       } finally {
         setLoading(false);
       }
@@ -62,58 +70,121 @@ const Gallery = ({ shareCode }) => {  // ✅ Pass shareCode from route params
   }, [shareCode]);
 
   const totalPages = Math.ceil(photos.length / ITEMS_PER_PAGE);
-  const startIndex = (page - 1) * ITEMS_PER_PAGE;
-  const currentPhotos = photos.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  const currentPhotos = photos.slice(
+    (page - 1) * ITEMS_PER_PAGE,
+    (page - 1) * ITEMS_PER_PAGE + ITEMS_PER_PAGE
+  );
+
+  // ✅ Toggle photo selection
+  const toggleSelectPhoto = (photo) => {
+    setSelectedPhotos((prev) => {
+      const exists = prev.find((p) => p.key === photo.key);
+      if (exists) {
+        return prev.filter((p) => p.key !== photo.key);
+      }
+      return [...prev, photo];
+    });
+  };
+
+  // ✅ Start PhonePe order - FIXED VERSION
+  const handlePayNow = async () => {
+    if (selectedPhotos.length === 0) return;
+
+    try {
+      setIsPaying(true);
+
+      const photoKeys = selectedPhotos.map((p) => p.key);
+
+      const { data } = await axios.post(
+        "http://localhost:5000/api/payment/create-order",
+        {
+          amount: totalAmount,
+          photoKeys,
+          eventShareCode: shareCode,
+        },
+        { withCredentials: true }
+      );
+
+      if (data.success && data.paymentUrl) {
+        // ✅ ADD THESE 2 LINES:
+        sessionStorage.setItem("selectedPhotoKeys", JSON.stringify(photoKeys));
+        window.location.href = data.paymentUrl;
+      } else {
+        alert("Failed to create payment order");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Payment failed to start");
+    } finally {
+      setIsPaying(false);
+    }
+  };
 
   if (error) {
     return (
-      <div className="min-h-screen bg-white dark:bg-black p-6 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-red-500 mb-4">{error}</h1>
-          <p>Event not found or private. Check the share code.</p>
+          <h1 className="text-2xl text-red-500">{error}</h1>
+          <p>Check if the event share code is valid.</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black dark:text-white p-6">
-      {/* ✅ Event Header */}
+    <div className="min-h-screen p-6">
       {eventInfo && (
-        <div className="mb-8 p-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl text-white">
-          <h1 className="text-3xl font-bold mb-2">{eventInfo.eventName}</h1>
-          <p className="text-lg opacity-90">by {eventInfo.photographer}</p>
-          <p className="text-sm opacity-75 mt-1">
-            {eventInfo.photosCount} photos available
-          </p>
+        <div className="mb-6 p-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl text-white">
+          <h1 className="text-3xl font-bold">{eventInfo.eventName}</h1>
+          <p>by {eventInfo.photographer}</p>
+          <p>{eventInfo.photosCount} photos</p>
         </div>
       )}
 
-      {/* Gallery Title */}
-      <h2 className="text-center text-2xl font-bold mb-6">
-        Event Gallery
-      </h2>
+      {/* ✅ Cart summary for this gallery */}
+      <div className="mb-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold">Event Gallery</h2>
 
-      {/* Loading */}
-      {loading ? (
-        <div className="flex justify-center items-center h-64">
-          <p className="text-xl">Loading photos from Cloudflare R2...</p>
+        <div className="flex items-center gap-3">
+          <p className="text-sm">
+            Selected:{" "}
+            <span className="font-semibold">{selectedPhotos.length}</span>
+          </p>
+          <p className="text-sm">
+            Amount: <span className="font-semibold">₹{totalAmount}</span>
+          </p>
+          <button
+            disabled={selectedPhotos.length === 0 || isPaying}
+            onClick={handlePayNow}
+            className={`px-4 py-2 rounded-full text-white text-sm ${
+              selectedPhotos.length === 0 || isPaying
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-primary hover:opacity-90"
+            }`}
+          >
+            {isPaying ? "Redirecting..." : "Pay & Download"}
+          </button>
         </div>
+      </div>
+
+      {loading ? (
+        <div className="text-center">Loading...</div>
       ) : photos.length === 0 ? (
-        <p className="text-center text-xl text-gray-500">No photos in this gallery.</p>
+        <p className="text-center text-gray-500">No photos found.</p>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
           {currentPhotos.map((photo) => (
-            <PhotoCardWithPayment 
-              key={photo.id} 
-              photo={photo} 
-              eventShareCode={shareCode}  // ✅ Pass for payment
+            <PhotoCardWithPayment
+              key={photo.id}
+              photo={photo}
+              eventShareCode={shareCode}
+              selected={!!selectedPhotos.find((p) => p.key === photo.key)}
+              onToggleSelect={() => toggleSelectPhoto(photo)}
             />
           ))}
         </div>
       )}
 
-      {/* Pagination */}
       {totalPages > 1 && (
         <Pagination
           currentPage={page}

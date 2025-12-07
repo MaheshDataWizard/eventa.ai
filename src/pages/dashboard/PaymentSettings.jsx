@@ -67,7 +67,7 @@ const PaymentSettings = () => {
             <button
               type="submit"
               disabled={loading}
-              className="col-span-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white py-3 px-8 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all disabled:opacity-50"
+              className="col-span-2 bg-linear-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white py-3 px-8 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all disabled:opacity-50"
             >
               {loading ? "Saving..." : "Save Credentials"}
             </button>
