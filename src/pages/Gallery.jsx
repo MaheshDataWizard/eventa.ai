@@ -46,8 +46,7 @@ const Gallery = () => {
           const formatted = data.images.map((img, i) => ({
             id: i + 1,
             title: img.key.split("/").pop(),
-            // ✅ Proxy fix for R2 CORS (from previous fix)
-            url: `http://localhost:5000/api/images/proxy/${img.key}`,
+            url: img.url,
             size: img.size,
             key: img.key,
             eventId: shareCode,

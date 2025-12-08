@@ -60,21 +60,6 @@ const Navbar = ({ theme, setTheme }) => {
           alt=""
         />
 
-        {/* ✅ FIXED CART - SAME POSITION/SIZE */}
-        <div
-          className="relative cursor-pointer"
-          onClick={() => setShowPayment(true)}  // ✅ Works now
-        >
-          <img src={assets.cart_icon} alt="cart" className="w-6 opacity-80" />
-          
-          {/* ✅ FIXED BADGE - Only shows when > 0 */}
-          {cartCount > 0 && (
-            <span className="absolute -top-2 -right-3 text-xs text-white bg-black dark:bg-primary w-[18px] h-[18px] rounded-full flex items-center justify-center font-medium">
-              {cartCount}
-            </span>
-          )}
-        </div>
-
         {/* ✅ LOGIN BUTTON - UNCHANGED */}
         <a
           onClick={() => navigate("/login")}
