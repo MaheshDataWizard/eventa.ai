@@ -23,7 +23,7 @@ const PaymentSuccess = () => {
 
       try {
         const { data } = await axios.post(
-          `http://localhost:5000/api/payment/verify-payment?merchantTransactionId=${txn}`,
+          `https://eventa-backend-j3xz.onrender.com/api/payment/verify-payment?merchantTransactionId=${txn}`,
           { photoKeys: storedKeys },
           { withCredentials: true }
         );

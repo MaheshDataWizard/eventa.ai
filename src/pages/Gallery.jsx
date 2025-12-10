@@ -32,7 +32,7 @@ const Gallery = () => {
         setError(null);
 
         const { data } = await axios.get(
-          `http://localhost:5000/api/public/gallery/${shareCode}`,
+          `https://eventa-backend-j3xz.onrender.com/api/public/gallery/${shareCode}`,
           { withCredentials: true }
         );
 
@@ -95,7 +95,7 @@ const Gallery = () => {
       const photoKeys = selectedPhotos.map((p) => p.key);
 
       const { data } = await axios.post(
-        "http://localhost:5000/api/payment/create-order",
+        "https://eventa-backend-j3xz.onrender.com/api/payment/create-order",
         {
           amount: totalAmount,
           photoKeys,

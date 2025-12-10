@@ -14,7 +14,7 @@ const PaymentSettings = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/api/photographer/payment-config", credentials, {
+      await axios.post("https://eventa-backend-j3xz.onrender.com/api/photographer/payment-config", credentials, {
         withCredentials: true
       });
       alert("Payment credentials saved!");

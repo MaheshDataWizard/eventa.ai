@@ -25,7 +25,7 @@ export const AppContextProvider = ({ children }) => {
     const checkAuth = async () => {
       try {
         const { data } = await axios.get(
-          "http://localhost:5000/api/user/profile",
+          "https://eventa-backend-j3xz.onrender.com/api/user/profile",
           { withCredentials: true }
         );
 

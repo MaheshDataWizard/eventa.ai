@@ -35,7 +35,7 @@ const CreateEventModal = ({ onClose }) => {
 
     try {
       await axios.post(
-        "http://localhost:5000/api/events",
+        "https://eventa-backend-j3xz.onrender.com/api/events",
         {
           ...formData,
           eventDate: formData.eventDate?.toISOString(),

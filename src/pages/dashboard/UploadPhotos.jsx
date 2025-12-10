@@ -39,7 +39,7 @@ const UploadPhotos = ({ eventId, eventName, onClose }) => {
       });
 
       const res = await axios.post(
-        "http://localhost:5000/api/upload/" + eventId,
+        "https://eventa-backend-j3xz.onrender.com/api/upload/" + eventId,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },
