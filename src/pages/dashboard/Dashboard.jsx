@@ -21,7 +21,7 @@ const Dashboard = () => {
 
     const fetchEvents = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/api/events", {
+        const res = await axios.get("https://eventa-backend-j3xz.onrender.com/api/events", {
           withCredentials: true,
         });
         if (res.data.success) {

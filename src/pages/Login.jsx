@@ -42,7 +42,7 @@ const Login = () => {
       let response;
 
       if (state === "register-step2") {
-        response = await axios.post("http://localhost:5000/api/user/register", {
+        response = await axios.post("https://eventa-backend-j3xz.onrender.com/api/user/register", {
           name: formData.name,
           email: formData.email,
           phone: formData.phone,
@@ -51,7 +51,7 @@ const Login = () => {
         });
       } else {
         response = await axios.post(
-          "http://localhost:5000/api/user/login",
+          "https://eventa-backend-j3xz.onrender.com/api/user/login",
           {
             email: formData.email,
             password: formData.password,
