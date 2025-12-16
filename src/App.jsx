@@ -14,12 +14,17 @@ const ProtectedRoute = ({ children }) => {
   return user ? children : <Navigate to="/login" />;
 };
 
+const LoginRoute = ({ children }) => {
+  const { user } = useAppContext();
+  return user ? <Navigate to="/dashboard" /> : children;
+};
+
 const App = () => {
   return (
     <div>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
+        <Route path="/login" element={<LoginRoute><Login /></LoginRoute>} />
         <Route path="/event/:shareCode" element={<Gallery />} />
         <Route path="/payment/success" element={<PaymentSuccess />} />
 

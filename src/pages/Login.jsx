@@ -4,9 +4,11 @@ import { useNavigate } from "react-router-dom";
 import ThemeToggleBtn from "../components/ThemeToggleBtn";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { useAppContext } from "../context/AppContext";
 
 const Login = () => {
   const navigate = useNavigate();
+  const { backendUrl } = useAppContext();
 
   const [state, setState] = useState("login"); // login | register-step1 | register-step2
   const [formData, setFormData] = useState({
@@ -42,7 +44,7 @@ const Login = () => {
       let response;
 
       if (state === "register-step2") {
-        response = await axios.post("https://eventa-backend-j3xz.onrender.com/api/user/register", {
+        response = await axios.post(`${backendUrl}/api/user/register`, {
           name: formData.name,
           email: formData.email,
           phone: formData.phone,
@@ -51,7 +53,7 @@ const Login = () => {
         });
       } else {
         response = await axios.post(
-          "https://eventa-backend-j3xz.onrender.com/api/user/login",
+          `${backendUrl}/api/user/login`,
           {
             email: formData.email,
             password: formData.password,

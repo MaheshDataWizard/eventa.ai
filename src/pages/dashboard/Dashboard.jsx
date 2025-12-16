@@ -10,7 +10,7 @@ import PaymentsSection from "./payments/PaymentsSection";
 import PaymentSettings from "./settings/PaymentSettings";
 import CreateEventModal from "./events/CreateEventModal";
 const Dashboard = () => {
-  const { user, setUser, navigate } = useAppContext();
+  const { user, setUser, navigate, backendUrl } = useAppContext();
   const [events, setEvents] = useState([]);
   const [activeTab, setActiveTab] = useState("events");
   const [loading, setLoading] = useState(true);
@@ -21,7 +21,7 @@ const Dashboard = () => {
 
     const fetchEvents = async () => {
       try {
-        const res = await axios.get("https://eventa-backend-j3xz.onrender.com/api/events", {
+        const res = await axios.get(`${backendUrl}/api/events`, {
           withCredentials: true,
         });
         if (res.data.success) {
@@ -37,7 +37,12 @@ const Dashboard = () => {
   }, [user]);
 
   const logout = async () => {
-    localStorage.removeItem(user);
+    try {
+      await axios.post(`${backendUrl}/api/user/logout`, {}, { withCredentials: true });
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+    localStorage.removeItem("user");
     setUser(null);
     navigate("/login");
   };

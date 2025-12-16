@@ -4,6 +4,9 @@ import axios from "axios";
 import PhotoCardWithPayment from "../components/PhotoCardWithPayment.jsx";
 import Pagination from "../components/Pagination.jsx";
 import { useParams } from "react-router-dom";
+import toast from "react-hot-toast";
+import { useAppContext } from "../context/AppContext";
+import { useNavigate } from "react-router-dom";
 
 const ITEMS_PER_PAGE = 12;
 
@@ -14,10 +17,13 @@ const Gallery = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { shareCode } = useParams();
+  const { backendUrl } = useAppContext();
+  const navigate = useNavigate();
 
   // ✅ NEW: local cart for this gallery
   const [selectedPhotos, setSelectedPhotos] = useState([]);
   const [isPaying, setIsPaying] = useState(false);
+  const [isGooglePayPending, setIsGooglePayPending] = useState(false);
 
   const PHOTO_PRICE = 10; // ₹10 per photo (example)
   const totalAmount = selectedPhotos.length * PHOTO_PRICE;
@@ -32,7 +38,7 @@ const Gallery = () => {
         setError(null);
 
         const { data } = await axios.get(
-          `https://eventa-backend-j3xz.onrender.com/api/public/gallery/${shareCode}`,
+          `${backendUrl}/api/public/gallery/${shareCode}`,
           { withCredentials: true }
         );
 
@@ -85,9 +91,12 @@ const Gallery = () => {
     });
   };
 
-  // ✅ Start PhonePe order - FIXED VERSION
-  const handlePayNow = async () => {
-    if (selectedPhotos.length === 0) return;
+  // ✅ Start PhonePe order
+  const handlePayWithPhonePe = async () => {
+    if (selectedPhotos.length === 0) {
+      toast.error("Please select at least one photo");
+      return;
+    }
 
     try {
       setIsPaying(true);
@@ -95,7 +104,7 @@ const Gallery = () => {
       const photoKeys = selectedPhotos.map((p) => p.key);
 
       const { data } = await axios.post(
-        "https://eventa-backend-j3xz.onrender.com/api/payment/create-order",
+        `${backendUrl}/api/payment/create-order`,
         {
           amount: totalAmount,
           photoKeys,
@@ -105,18 +114,46 @@ const Gallery = () => {
       );
 
       if (data.success && data.paymentUrl) {
-        // ✅ ADD THESE 2 LINES:
         sessionStorage.setItem("selectedPhotoKeys", JSON.stringify(photoKeys));
         window.location.href = data.paymentUrl;
       } else {
-        alert("Failed to create payment order");
+        toast.error("Failed to create payment order");
       }
     } catch (err) {
       console.error(err);
-      alert("Payment failed to start");
+      toast.error("Payment failed to start. Please try again.");
     } finally {
       setIsPaying(false);
     }
+  };
+
+  // ✅ Start Google Pay (UPI)
+  const handlePayWithGooglePay = () => {
+    if (selectedPhotos.length === 0) {
+      toast.error("Please select at least one photo");
+      return;
+    }
+
+    const photoKeys = selectedPhotos.map((p) => p.key);
+
+    // Assume merchant UPI ID - in real app, fetch from backend
+    const merchantUPI = "merchant@upi"; // Replace with actual UPI ID
+    const merchantName = "Event Photographer";
+    const transactionNote = `Payment for ${selectedPhotos.length} photos from ${eventInfo?.eventName || 'Event'}`;
+
+    // Google Pay UPI URL
+    const upiUrl = `tez://upi/pay?pa=${merchantUPI}&pn=${encodeURIComponent(merchantName)}&am=${totalAmount}&cu=INR&tn=${encodeURIComponent(transactionNote)}`;
+
+    sessionStorage.setItem("selectedPhotoKeys", JSON.stringify(photoKeys));
+    window.location.href = upiUrl;
+
+    // Set pending for manual completion
+    setIsGooglePayPending(true);
+  };
+
+  // ✅ Handle Google Pay completion
+  const handleGooglePayDone = () => {
+    navigate("/payment/success");
   };
 
   if (error) {
@@ -152,17 +189,44 @@ const Gallery = () => {
           <p className="text-sm">
             Amount: <span className="font-semibold">₹{totalAmount}</span>
           </p>
-          <button
-            disabled={selectedPhotos.length === 0 || isPaying}
-            onClick={handlePayNow}
-            className={`px-4 py-2 rounded-full text-white text-sm ${
-              selectedPhotos.length === 0 || isPaying
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-primary hover:opacity-90"
-            }`}
-          >
-            {isPaying ? "Redirecting..." : "Pay & Download"}
-          </button>
+          <div className="flex gap-2">
+            {isGooglePayPending ? (
+              <div className="flex flex-col items-center gap-2">
+                <p className="text-sm text-green-600">Complete payment in Google Pay app</p>
+                <button
+                  onClick={handleGooglePayDone}
+                  className="px-3 py-2 rounded-full bg-green-500 hover:bg-green-600 text-white text-xs font-semibold"
+                >
+                  Payment Done, Get Downloads
+                </button>
+              </div>
+            ) : (
+              <>
+                <button
+                  disabled={selectedPhotos.length === 0 || isPaying}
+                  onClick={handlePayWithPhonePe}
+                  className={`px-3 py-2 rounded-full text-white text-xs font-semibold ${
+                    selectedPhotos.length === 0 || isPaying
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-blue-500 hover:bg-blue-600"
+                  }`}
+                >
+                  {isPaying ? "Redirecting..." : "Pay with PhonePe"}
+                </button>
+                <button
+                  disabled={selectedPhotos.length === 0}
+                  onClick={handlePayWithGooglePay}
+                  className={`px-3 py-2 rounded-full text-white text-xs font-semibold ${
+                    selectedPhotos.length === 0
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-green-500 hover:bg-green-600"
+                  }`}
+                >
+                  Pay with Google Pay
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
