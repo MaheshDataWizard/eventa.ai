@@ -3,7 +3,7 @@ import axios from "axios";
 import { useAppContext } from "../../context/AppContext";
 
 const UploadPhotos = ({ eventId, eventName, onClose }) => {
-  const { user } = useAppContext();
+  const { user, backendUrl } = useAppContext();
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -39,7 +39,7 @@ const UploadPhotos = ({ eventId, eventName, onClose }) => {
       });
 
       const res = await axios.post(
-        "http://localhost:5000/api/upload/" + eventId,
+        `${backendUrl}/api/upload/${eventId}`,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },

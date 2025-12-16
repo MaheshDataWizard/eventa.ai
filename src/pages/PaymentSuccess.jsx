@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useSearchParams, useNavigate } from "react-router-dom";
+import { useAppContext } from "../context/AppContext";
 
 const PaymentSuccess = () => {
   const [searchParams] = useSearchParams();
@@ -9,21 +10,46 @@ const PaymentSuccess = () => {
   const [downloadUrls, setDownloadUrls] = useState([]);
   const [status, setStatus] = useState("Verifying payment...");
   const [loading, setLoading] = useState(true);
+  const { backendUrl } = useAppContext();
 
   useEffect(() => {
     const verifyPayment = async () => {
       const txn = searchParams.get("txn");
       const storedKeys = JSON.parse(sessionStorage.getItem("selectedPhotoKeys") || "[]");
 
-      if (!txn || storedKeys.length === 0) {
-        setStatus("Invalid payment session");
+      if (storedKeys.length === 0) {
+        setStatus("No photos selected");
         setLoading(false);
         return;
       }
 
+      if (!txn) {
+        // Assume Google Pay - no verification, provide downloads
+        setStatus("Payment completed via Google Pay");
+        // Fetch download URLs directly
+        try {
+          const { data } = await axios.post(
+            `${backendUrl}/api/download/bulk`,
+            { photoKeys: storedKeys },
+            { withCredentials: true }
+          );
+          if (data.success) {
+            setDownloadUrls(data.downloadUrls);
+          } else {
+            setStatus("Failed to get download links");
+          }
+        } catch (err) {
+          setStatus("Error fetching downloads");
+        }
+        setLoading(false);
+        sessionStorage.removeItem("selectedPhotoKeys");
+        return;
+      }
+
+      // PhonePe verification
       try {
         const { data } = await axios.post(
-          `http://localhost:5000/api/payment/verify-payment?merchantTransactionId=${txn}`,
+          `${backendUrl}/api/payment/verify-payment?merchantTransactionId=${txn}`,
           { photoKeys: storedKeys },
           { withCredentials: true }
         );
@@ -31,7 +57,6 @@ const PaymentSuccess = () => {
         if (data.success) {
           setDownloadUrls(data.downloadUrls);
           setStatus("✅ Payment successful!");
-          // Clean up sessionStorage
           sessionStorage.removeItem("selectedPhotoKeys");
         } else {
           setStatus(`❌ Payment failed: ${data.message || "Unknown error"}`);

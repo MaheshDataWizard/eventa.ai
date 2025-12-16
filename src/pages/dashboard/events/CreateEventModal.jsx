@@ -4,9 +4,11 @@ import axios from "axios";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { useNavigate } from "react-router-dom";
+import { useAppContext } from "../../../context/AppContext";
 
 const CreateEventModal = ({ onClose }) => {
   const navigate = useNavigate();
+  const { backendUrl } = useAppContext();
 
   const [formData, setFormData] = useState({
     eventName: "",
@@ -35,7 +37,7 @@ const CreateEventModal = ({ onClose }) => {
 
     try {
       await axios.post(
-        "http://localhost:5000/api/events",
+        `${backendUrl}/api/events`,
         {
           ...formData,
           eventDate: formData.eventDate?.toISOString(),

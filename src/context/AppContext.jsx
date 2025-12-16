@@ -14,18 +14,16 @@ export const AppContextProvider = ({ children }) => {
       : null
   );
   const [loading, setLoading] = useState(true);
-  const [theme, setTheme] = useState(
-    localStorage.getItem("theme") || "light"
-  );
+  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
 
   const navigate = useNavigate();
-
+  const backendUrl = "http://localhost:5000";
   // Restore user on load + verify session
   useEffect(() => {
     const checkAuth = async () => {
       try {
         const { data } = await axios.get(
-          "http://localhost:5000/api/user/profile",
+          `${backendUrl}/api/user/profile`,
           { withCredentials: true }
         );
 
@@ -56,11 +54,10 @@ export const AppContextProvider = ({ children }) => {
     navigate,
     theme,
     setTheme,
+    backendUrl,
   };
 
-  return (
-    <AppContext.Provider value={value}>{children}</AppContext.Provider>
-  );
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };
 
 export const useAppContext = () => useContext(AppContext);

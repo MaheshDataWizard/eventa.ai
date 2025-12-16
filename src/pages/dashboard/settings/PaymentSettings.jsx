@@ -1,8 +1,10 @@
 // pages/dashboard/PaymentSettings.jsx
 import React, { useState } from "react";
 import axios from "axios";
+import { useAppContext } from "../../../context/AppContext";
 
 const PaymentSettings = () => {
+  const { backendUrl } = useAppContext();
   const [credentials, setCredentials] = useState({
     phonepeMerchantId: "",
     phonepeSaltKey: "",
@@ -14,7 +16,7 @@ const PaymentSettings = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/api/photographer/payment-config", credentials, {
+      await axios.post(`${backendUrl}/api/photographer/payment-config`, credentials, {
         withCredentials: true
       });
       alert("Payment credentials saved!");
