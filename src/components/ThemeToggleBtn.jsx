@@ -1,12 +1,18 @@
 import React, { useEffect } from 'react'
 import assets from '../assets/assets'
+import { useAppContext } from '../context/AppContext'
 
-const ThemeToggleBtn = ({ theme, setTheme }) => {
+const ThemeToggleBtn = () => {
+    const { theme, setTheme } = useAppContext();
 
     useEffect(() => {
-        const prefersDarkMode = window.matchMedia('(prefers-color-scheme:dark)').matches;
-        setTheme(theme || (prefersDarkMode ? 'dark' : 'light'))
-    },[])
+        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        const handleChange = (e) => {
+            setTheme(e.matches ? 'dark' : 'light');
+        };
+        mediaQuery.addEventListener('change', handleChange);
+        return () => mediaQuery.removeEventListener('change', handleChange);
+    }, [setTheme]);
 
     useEffect(() => {
         if (theme === 'dark') {
@@ -14,12 +20,11 @@ const ThemeToggleBtn = ({ theme, setTheme }) => {
         } else {
             document.documentElement.classList.remove('dark')
         }
-        localStorage.setItem('theme', theme)
     }, [theme])
     return (
         <>
             <button>{
-                theme === 'dark' ? <img onClick={() => setTheme('light')} src={assets.sun_icon} className='size-8.5 p-1.5 border border-gray-500 rounded-full' alt="" /> : <img onClick={() => setTheme('dark')} src={assets.moon_icon} className='size-8.5 p-1.5 border border-gray-500 rounded-full' alt="" />
+                theme === 'dark' ? <img src={assets.sun_icon} className='size-8.5 p-1.5 border border-gray-500 rounded-full' alt="" /> : <img src={assets.moon_icon} className='size-8.5 p-1.5 border border-gray-500 rounded-full' alt="" />
             }</button>
         </>
     )

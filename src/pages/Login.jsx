@@ -8,22 +8,7 @@ import { useAppContext } from "../context/AppContext";
 
 const Login = () => {
   const navigate = useNavigate();
-  const { backendUrl } = useAppContext();
-
-  const [state, setState] = useState("login"); // login | register-step1 | register-step2
-  const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    password: "",
-  });
-  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem("theme", theme);
-  }, [theme]);
+  const { backendUrl, theme } = useAppContext();
 
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -69,6 +54,7 @@ const Login = () => {
             : "Logged in successfully"
         );
         navigate("/dashboard");
+        window.location.reload();
       }
     } catch (error) {
       toast.error(error.response?.data?.message || "Error occurred");
@@ -92,7 +78,7 @@ const Login = () => {
         >
           ← Back
         </button>
-        <ThemeToggleBtn theme={theme} setTheme={setTheme} />
+        <ThemeToggleBtn />
       </div>
 
       {/* Card */}

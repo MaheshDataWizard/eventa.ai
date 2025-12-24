@@ -1,5 +1,4 @@
-const PhotoCardWithPayment = ({ photo, selected, onToggleSelect }) => {
-  console.log("Photo Card : ", { key: photo.url });
+const PhotoCardWithPayment = ({ photo, selected, onToggleSelect, onView }) => {
   return (
     <div
       className={`relative border rounded-lg overflow-hidden cursor-pointer ${
@@ -10,7 +9,11 @@ const PhotoCardWithPayment = ({ photo, selected, onToggleSelect }) => {
       <img
         src={photo.url}
         alt={photo.title}
-        className="w-full h-40 object-cover"
+        className="w-full h-40 object-cover cursor-zoom-in"
+        onClick={(e) => {
+          e.stopPropagation();
+          onView(photo);
+        }}
       />
       <div className="p-2 flex items-center justify-between text-xs">
         <p className="truncate">{photo.title}</p>
