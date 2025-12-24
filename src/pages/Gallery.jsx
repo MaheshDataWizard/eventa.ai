@@ -25,7 +25,8 @@ const Gallery = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isPaying, setIsPaying] = useState(false);
-  const [isGooglePayPending, setIsGooglePayPending] = useState(false);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("phonepe");
+  const [paymentStatus, setPaymentStatus] = useState(null); // 'success', 'failed', 'pending'
   const [viewedIndex, setViewedIndex] = useState(null);
 
   const totalAmount = selectedPhotos.length * PHOTO_PRICE;
@@ -130,44 +131,118 @@ const Gallery = () => {
   );
 
   /* ---------------- PAYMENTS ---------------- */
-  const handlePhonePe = async () => {
-    if (!selectedPhotos.length) return toast.error("Select photos");
+  const handlePayment = async () => {
+    if (!selectedPhotos.length) return toast.error("Select photos first");
 
     try {
       setIsPaying(true);
+      setPaymentStatus('pending');
+
       const { data } = await axios.post(
         `${backendUrl}/api/payment/create-order`,
         {
           amount: totalAmount,
           photoKeys: selectedPhotos.map((p) => p.key),
           eventShareCode: shareCode,
+          paymentMethod: selectedPaymentMethod,
         },
         { withCredentials: true }
       );
 
-      if (data.success) window.location.href = data.paymentUrl;
-    } catch {
-      toast.error("Payment failed");
+      if (data.success) {
+        // Generate UPI URL based on selected method
+        let upiUrl;
+        if (selectedPaymentMethod === 'phonepe') {
+          upiUrl = `tez://upi/pay?pa=${data.payment.upiId}&pn=${data.payment.photographerName}&am=${totalAmount}&cu=INR&tn=Payment for ${data.payment.eventName} photos`;
+        } else if (selectedPaymentMethod === 'gpay') {
+          upiUrl = `tez://upi/pay?pa=${data.payment.upiId}&pn=${data.payment.photographerName}&am=${totalAmount}&cu=INR&tn=Payment for ${data.payment.eventName} photos`;
+        }
+
+        // Open UPI app
+        window.location.href = upiUrl;
+
+        // Start polling for payment status
+        pollPaymentStatus(data.payment.merchantTransactionId);
+      }
+    } catch (error) {
+      setPaymentStatus('failed');
+      toast.error("Payment failed to initiate");
     } finally {
       setIsPaying(false);
     }
   };
 
-  const handleGooglePay = () => {
-    if (!selectedPhotos.length) return toast.error("Select photos");
+  const pollPaymentStatus = async (merchantTransactionId) => {
+    const pollInterval = setInterval(async () => {
+      try {
+        const { data } = await axios.get(
+          `${backendUrl}/api/payment/status/${merchantTransactionId}`,
+          { withCredentials: true }
+        );
 
-    const upiUrl = `tez://upi/pay?pa=merchant@upi&pn=Event Photographer&am=${totalAmount}&cu=INR`;
-    setIsGooglePayPending(true);
-    window.location.href = upiUrl;
+        if (data.success) {
+          if (data.paymentStatus === 'COMPLETED') {
+            setPaymentStatus('success');
+            setIsPaying(false);
+            clearInterval(pollInterval);
+            toast.success("Payment successful! Downloading photos...");
+
+            // Auto download photos
+            data.downloadUrls.forEach((download, index) => {
+              setTimeout(() => {
+                const link = document.createElement('a');
+                link.href = download.url;
+                link.download = `photo_${index + 1}.jpg`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+              }, index * 500); // Stagger downloads
+            });
+
+            // Clear selection after successful payment
+            setSelectedPhotos([]);
+          } else if (data.paymentStatus === 'FAILED') {
+            setPaymentStatus('failed');
+            setIsPaying(false);
+            clearInterval(pollInterval);
+            toast.error("Payment failed");
+            setTimeout(() => navigate(`/event/${shareCode}`), 2000);
+          }
+        }
+      } catch (error) {
+        // Continue polling
+      }
+    }, 3000); // Poll every 3 seconds
+
+    // Stop polling after 5 minutes
+    setTimeout(() => {
+      clearInterval(pollInterval);
+      if (paymentStatus === 'pending') {
+        setPaymentStatus('failed');
+        setIsPaying(false);
+        toast.error("Payment verification timeout");
+      }
+    }, 300000);
   };
 
   /* ---------------- ERROR ---------------- */
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <button onClick={() => navigate("/")} className="btn-primary">
-          Back to Home
-        </button>
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+        <div className="text-center p-8">
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">
+            Event Not Found
+          </h2>
+          <p className="text-gray-600 dark:text-gray-300 mb-6">
+            The event you're looking for doesn't exist or is no longer available.
+          </p>
+          <button
+            onClick={() => navigate("/")}
+            className="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-semibold transition-colors"
+          >
+            ← Back to Home
+          </button>
+        </div>
       </div>
     );
   }
@@ -220,31 +295,49 @@ const Gallery = () => {
                 </p>
               </div>
 
-              {/* ACTION BUTTONS */}
-              <div className="flex gap-2">
-                <button
-                  disabled={isPaying}
-                  onClick={handlePhonePe}
-                  className="
-              px-4 py-2 rounded-lg font-semibold
-              bg-blue-500 hover:bg-blue-600
-              disabled:opacity-60 disabled:cursor-not-allowed
-              transition
-            "
+              {/* PAYMENT METHOD SELECTOR */}
+              <div className="flex flex-col gap-3">
+                <select
+                  value={selectedPaymentMethod}
+                  onChange={(e) => setSelectedPaymentMethod(e.target.value)}
+                  className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
-                  {isPaying ? "⏳" : "PhonePe"}
-                </button>
+                  <option value="phonepe">📱 PhonePe</option>
+                  <option value="gpay">💚 Google Pay</option>
+                </select>
 
                 <button
-                  onClick={handleGooglePay}
-                  className="
-              px-4 py-2 rounded-lg font-semibold
-              bg-green-500 hover:bg-green-600
-              transition
-            "
+                  disabled={isPaying || selectedPhotos.length === 0}
+                  onClick={handlePayment}
+                  className="px-6 py-3 rounded-lg font-semibold bg-linear-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 text-white shadow-lg"
                 >
-                  GPay
+                  {isPaying ? (
+                    <span className="flex items-center gap-2">
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      Processing...
+                    </span>
+                  ) : (
+                    `Pay ₹${totalAmount} via ${selectedPaymentMethod === 'phonepe' ? 'PhonePe' : 'GPay'}`
+                  )}
                 </button>
+
+                {paymentStatus === 'pending' && (
+                  <p className="text-sm text-yellow-600 dark:text-yellow-400 text-center">
+                    Complete payment in your UPI app...
+                  </p>
+                )}
+
+                {paymentStatus === 'success' && (
+                  <p className="text-sm text-green-600 dark:text-green-400 text-center">
+                    Payment successful! Downloading photos...
+                  </p>
+                )}
+
+                {paymentStatus === 'failed' && (
+                  <p className="text-sm text-red-600 dark:text-red-400 text-center">
+                    Payment failed. Redirecting...
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -365,6 +458,14 @@ const Gallery = () => {
               className="absolute top-4 sm:top-6 right-4 sm:right-6 bg-black/50 text-white rounded-full p-2 sm:p-3 hover:bg-black/70 transition shadow-lg z-10"
             >
               ✕
+            </button>
+
+            {/* Back Button */}
+            <button
+              onClick={closePhotoView}
+              className="absolute top-4 sm:top-6 left-4 sm:left-6 bg-black/50 text-white rounded-full p-2 sm:p-3 hover:bg-black/70 transition shadow-lg z-10"
+            >
+              ←
             </button>
 
             {/* Photo Counter */}

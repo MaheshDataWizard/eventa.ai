@@ -10,6 +10,15 @@ const Login = () => {
   const navigate = useNavigate();
   const { backendUrl, theme } = useAppContext();
 
+  const [state, setState] = useState("login");
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    password: "",
+  });
+  const [loading, setLoading] = useState(false);
+
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
