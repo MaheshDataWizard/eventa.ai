@@ -14,7 +14,10 @@ export const AppContextProvider = ({ children }) => {
       : null
   );
   const [loading, setLoading] = useState(true);
-  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
+  const [theme, setTheme] = useState(() => {
+    const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return prefersDarkMode ? 'dark' : 'light';
+  });
 
   const navigate = useNavigate();
   const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
@@ -32,7 +35,6 @@ export const AppContextProvider = ({ children }) => {
           localStorage.setItem("user", JSON.stringify(data.user));
         }
       } catch (error) {
-        console.log("Not authenticated");
         setUser(null);
         localStorage.removeItem("user");
       } finally {

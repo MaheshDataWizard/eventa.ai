@@ -3,7 +3,6 @@ import { useAppContext } from "../context/AppContext";
 
 const PhotoCard = ({ photo, onClick }) => {
   const { cartItem, setCartItem } = useAppContext();
-  console.log("Photo card: ",{...photo})
   const cart = structuredClone(cartItem);
   const isAdded = cart.some((item) => item.id === photo.id);
 

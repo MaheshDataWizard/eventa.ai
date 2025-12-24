@@ -7,7 +7,7 @@ import UploadPhotos from "../UploadPhotos"
 const EventCard = ({ event }) => {
   const navigate = useNavigate();
   const [showQRModal, setShowQRModal] = useState(false);
-  const [showUpload, setShowUpload] = useState(false); // ✅ NEW: Upload state
+  const [showUpload, setShowUpload] = useState(false); 
 
   // defensive: ensure shareCode exists
   const shareUrl = `${window.location.origin}/event/${event?.shareCode ?? ""}`;
@@ -81,7 +81,7 @@ const EventCard = ({ event }) => {
 
           <button
             onClick={() => setShowQRModal(true)}
-            className="py-3 px-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-xl font-semibold shadow-md hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 text-sm"
+            className="py-3 px-2 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-xl font-semibold shadow-md hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 text-sm"
           >
             Share QR
           </button>

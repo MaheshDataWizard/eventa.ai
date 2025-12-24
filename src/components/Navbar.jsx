@@ -5,10 +5,10 @@ import { motion } from "motion/react";
 import { useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 
-const Navbar = ({ theme, setTheme }) => {
+const Navbar = () => {
   const [sideBarOpen, setSideBarOpen] = useState(false);
   const navigate = useNavigate();
-  const { cartItem, setShowPayment } = useAppContext();
+  const { cartItem, setShowPayment, theme } = useAppContext();
   
   // ✅ ONLY ADDED: Cart count calculation
   const cartCount = cartItem ? cartItem.length : 0;
@@ -51,7 +51,7 @@ const Navbar = ({ theme, setTheme }) => {
 
       {/* ✅ RIGHT SECTION - ONLY CART FIXED */}
       <div className="flex items-center gap-2 sm:gap-4">
-        <ThemeToggleBtn theme={theme} setTheme={setTheme} />
+        <ThemeToggleBtn />
         
         <img
           src={theme === "dark" ? assets.menu_icon_dark : assets.menu_icon}
