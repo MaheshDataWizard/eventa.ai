@@ -8,8 +8,64 @@ import PhotoCardWithPayment from "../components/PhotoCardWithPayment.jsx";
 import Pagination from "../components/Pagination.jsx";
 import { useAppContext } from "../context/AppContext";
 
+
+
 const ITEMS_PER_PAGE = 12;
 const PHOTO_PRICE = 10;
+
+// IndexedDB setup for photo caching
+const DB_NAME = "PhotoGalleryDB";
+const STORE_NAME = "photos";
+let db;
+
+const initDB = () => {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      db = request.result;
+      resolve(db);
+    };
+
+    request.onupgradeneeded = (e) => {
+      db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: "shareCode" });
+      }
+    };
+  });
+};
+
+const cachePhotos = async (shareCode, photos, eventInfo) => {
+  if (!db) return;
+
+  const tx = db.transaction(STORE_NAME, "readwrite");
+  const store = tx.objectStore(STORE_NAME);
+  await store.put({
+    shareCode,
+    photos,
+    eventInfo,
+    cachedAt: Date.now(),
+    expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days cache
+  });
+};
+
+const getCachedPhotos = async (shareCode) => {
+  if (!db) return null;
+
+  const tx = db.transaction(STORE_NAME, "readonly");
+  const store = tx.objectStore(STORE_NAME);
+  const cached = await store.get(shareCode);
+
+  if (cached && cached.expiresAt > Date.now()) {
+    return {
+      photos: cached.photos,
+      eventInfo: cached.eventInfo,
+    };
+  }
+  return null;
+};
 
 const Gallery = () => {
   const { shareCode } = useParams();
@@ -25,16 +81,39 @@ const Gallery = () => {
   const [error, setError] = useState(null);
   const [isPaying, setIsPaying] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("phonepe");
-  const [paymentStatus, setPaymentStatus] = useState(null); // 'success', 'failed', 'pending'
+  const [paymentStatus, setPaymentStatus] = useState(null);
   const [viewedIndex, setViewedIndex] = useState(null);
+  const [cacheStatus, setCacheStatus] = useState("checking"); // 'checking', 'cached', 'fetching'
 
   const totalAmount = selectedPhotos.length * PHOTO_PRICE;
 
-  /* ---------------- FETCH GALLERY ---------------- */
+  /* ---------------- INITIALIZE CACHE ---------------- */
+  useEffect(() => {
+    initDB().catch(console.error);
+  }, []);
+
+  /* ---------------- FETCH GALLERY WITH CACHE ---------------- */
   useEffect(() => {
     const fetchGallery = async () => {
       try {
         setLoading(true);
+        setCacheStatus("checking");
+
+        // 1. FIRST: Try cache (instant load)
+        const cachedData = await getCachedPhotos(shareCode);
+        if (cachedData) {
+          setEventInfo(cachedData.eventInfo);
+          setPhotos(cachedData.photos);
+          setCacheStatus("cached");
+          toast.success("Loaded from cache! ⚡", { duration: 2000 });
+
+          // Still fetch fresh data in background
+          fetchFreshData();
+          return;
+        }
+
+        // 2. NO CACHE: Fetch from server
+        setCacheStatus("fetching");
         const { data } = await axios.get(
           `${backendUrl}/api/public/gallery/${shareCode}`,
           { withCredentials: true }
@@ -42,24 +121,60 @@ const Gallery = () => {
 
         if (!data.success) throw new Error(data.message);
 
-        setEventInfo({
+        const newEventInfo = {
           eventName: data.event.eventName,
           photographer: data.event.photographer,
           photosCount: data.event.photosCount,
-        });
+        };
 
-        setPhotos(
-          data.images.map((img, i) => ({
+        const newPhotos = data.images.map((img, i) => ({
+          id: i + 1,
+          key: img.key,
+          url: img.url,
+          size: img.size,
+        }));
+
+        // 3. CACHE THE DATA
+        setEventInfo(newEventInfo);
+        setPhotos(newPhotos);
+        await cachePhotos(shareCode, newPhotos, newEventInfo);
+        setCacheStatus("cached");
+
+        toast.success("Cached for offline use! 📱", { duration: 2000 });
+      } catch (err) {
+        setError("Event not found");
+        console.error("Gallery fetch error:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    const fetchFreshData = async () => {
+      try {
+        const { data } = await axios.get(
+          `${backendUrl}/api/public/gallery/${shareCode}`,
+          { withCredentials: true }
+        );
+
+        if (data.success) {
+          const newEventInfo = {
+            eventName: data.event.eventName,
+            photographer: data.event.photographer,
+            photosCount: data.event.photosCount,
+          };
+          const newPhotos = data.images.map((img, i) => ({
             id: i + 1,
             key: img.key,
             url: img.url,
             size: img.size,
-          }))
-        );
-      } catch {
-        setError("Event not found");
-      } finally {
-        setLoading(false);
+          }));
+
+          setEventInfo(newEventInfo);
+          setPhotos(newPhotos);
+          await cachePhotos(shareCode, newPhotos, newEventInfo);
+        }
+      } catch (err) {
+        console.log("Background refresh failed:", err);
       }
     };
 
@@ -99,6 +214,7 @@ const Gallery = () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [viewedIndex, photos, selectedPhotos]);
+
   const toggleSelectPhoto = (photo) => {
     setSelectedPhotos((prev) =>
       prev.some((p) => p.key === photo.key)
@@ -149,18 +265,23 @@ const Gallery = () => {
       );
 
       if (data.success) {
-        // Generate UPI URL based on selected method
+        // Fixed UPI URLs
         let upiUrl;
         if (selectedPaymentMethod === "phonepe") {
-          upiUrl = `tez://upi/pay?pa=${data.payment.upiId}&pn=${data.payment.photographerName}&am=${totalAmount}&cu=INR&tn=Payment for ${data.payment.eventName} photos`;
+          upiUrl = `phonepe://pay?pa=${data.payment.upiId}&pn=${
+            data.payment.photographerName
+          }&am=${totalAmount}&cu=INR&tn=Payment%20for%20${encodeURIComponent(
+            data.payment.eventName
+          )}%20photos`;
         } else if (selectedPaymentMethod === "gpay") {
-          upiUrl = `tez://upi/pay?pa=${data.payment.upiId}&pn=${data.payment.photographerName}&am=${totalAmount}&cu=INR&tn=Payment for ${data.payment.eventName} photos`;
+          upiUrl = `tez://upi/pay?pa=${data.payment.upiId}&pn=${
+            data.payment.photographerName
+          }&am=${totalAmount}&cu=INR&tn=Payment%20for%20${encodeURIComponent(
+            data.payment.eventName
+          )}%20photos`;
         }
 
-        // Open UPI app
         window.location.href = upiUrl;
-
-        // Start polling for payment status
         pollPaymentStatus(data.payment.merchantTransactionId);
       }
     } catch (error) {
@@ -186,7 +307,6 @@ const Gallery = () => {
             clearInterval(pollInterval);
             toast.success("Payment successful! Downloading photos...");
 
-            // Auto download photos
             data.downloadUrls.forEach((download, index) => {
               setTimeout(() => {
                 const link = document.createElement("a");
@@ -195,10 +315,9 @@ const Gallery = () => {
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-              }, index * 500); // Stagger downloads
+              }, index * 500);
             });
 
-            // Clear selection after successful payment
             setSelectedPhotos([]);
           } else if (data.paymentStatus === "FAILED") {
             setPaymentStatus("failed");
@@ -211,9 +330,8 @@ const Gallery = () => {
       } catch (error) {
         // Continue polling
       }
-    }, 3000); // Poll every 3 seconds
+    }, 3000);
 
-    // Stop polling after 5 minutes
     setTimeout(() => {
       clearInterval(pollInterval);
       if (paymentStatus === "pending") {
@@ -250,16 +368,28 @@ const Gallery = () => {
   /* ---------------- UI ---------------- */
   return (
     <div className="min-h-screen px-3 sm:px-6 py-6 bg-gray-50 dark:bg-gray-900 text-black dark:text-white">
+      {/* CACHE STATUS - Top-right corner */}
+      {cacheStatus === "checking" && (
+        <div className="fixed top-20 right-4 bg-blue-500 text-white px-4 py-2 rounded-full text-sm z-50 animate-pulse shadow-lg">
+          Checking cache...
+        </div>
+      )}
+      {cacheStatus === "cached" && (
+        <div className="fixed top-20 right-4 bg-green-500 text-white px-4 py-2 rounded-full text-sm z-50 shadow-lg">
+          Cached! ⚡
+        </div>
+      )}
+
       {eventInfo && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="
-      max-w-7xl mx-auto mb-6
-      rounded-2xl
-      p-4 sm:p-6
-      shadow-lg
-    "
+          max-w-7xl mx-auto mb-6
+          rounded-2xl
+          p-4 sm:p-6
+          shadow-lg
+        "
         >
           <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start lg:items-center justify-between">
             {/* EVENT INFO */}
@@ -277,13 +407,13 @@ const Gallery = () => {
             {/* CART + PAYMENT */}
             <div
               className="
-        w-full lg:w-auto
-        flex flex-col sm:flex-row
-        gap-3 sm:gap-4
-        bg-white/15 backdrop-blur
-        rounded-xl
-        p-3 sm:p-4
-      "
+              w-full lg:w-auto
+              flex flex-col sm:flex-row
+              gap-3 sm:gap-4
+              bg-white/15 backdrop-blur
+              rounded-xl
+              p-3 sm:p-4
+            "
             >
               {/* SELECTION SUMMARY */}
               <div className="text-center sm:text-left">
@@ -300,8 +430,8 @@ const Gallery = () => {
                   onChange={(e) => setSelectedPaymentMethod(e.target.value)}
                   className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
-                  <option value="phonepe">📱 PhonePe</option>
-                  <option value="gpay">💚 Google Pay</option>
+                  <option value="phonepe">PhonePe</option>
+                  <option value="gpay">Google Pay</option>
                 </select>
 
                 <button
@@ -350,14 +480,15 @@ const Gallery = () => {
           <p className="text-center py-20">Loading...</p>
         ) : (
           <div
-            className="
-            grid grid-cols-2
-            sm:grid-cols-3
-            md:grid-cols-4
-            lg:grid-cols-6
-            xl:grid-cols-8
-            gap-2 sm:gap-3
-          "
+              className="
+              
+              grid grid-cols-2
+              sm:grid-cols-3
+              md:grid-cols-4
+              lg:grid-cols-6
+              xl:grid-cols-8
+              gap-2 sm:gap-3
+            "
           >
             {currentPhotos.map((photo) => (
               <PhotoCardWithPayment
@@ -393,60 +524,104 @@ const Gallery = () => {
             className="relative flex items-center justify-center w-full max-w-7xl gap-4"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Previous Image Preview */}
+            {/* PREVIOUS IMAGE THUMBNAIL (LG ONLY) */}
             {viewedIndex > 0 && (
               <div
-                className="shrink-0 cursor-pointer transform scale-75 opacity-60 hover:opacity-80 hover:scale-90 transition-all duration-300"
+                className="hidden lg:block shrink-0 cursor-pointer transform scale-75 opacity-60 hover:opacity-80 hover:scale-90 transition-all duration-300"
                 onClick={goToPrev}
               >
                 <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg p-2">
                   <img
                     src={photos[viewedIndex - 1].url}
                     alt="Previous"
-                    className="w-32 h-24 sm:w-40 sm:h-32 object-cover rounded-lg"
-                    onContextMenu={(e) => e.preventDefault()}
-                    onDragStart={(e) => e.preventDefault()}
-                    style={{ userSelect: "none", pointerEvents: "none" }}
+                    className="w-80 h-72 object-cover rounded-lg"
+                    draggable={false}
                   />
                 </div>
               </div>
             )}
 
-            {/* Main Photo Card */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-3 sm:p-4 shrink-0 max-w-full max-h-full">
+            {/* MAIN PHOTO CARD */}
+            <div className="relative bg-white dark:bg-gray-800 border sm:border-4 border-black dark:border-gray-700 rounded-2xl shadow-2xl md:p-3 shrink-0 max-w-full max-h-full">
+              {/* LEFT ARROW */}
+              {viewedIndex > 0 && (
+                <button
+                  onClick={goToPrev}
+                  className="
+              absolute top-1/2 -left-12 h-8 w-8 -translate-y-1/2 
+              max-sm:flex sm:flex md:hidden 
+              rounded-full
+              bg-black/70 text-white
+              hover:bg-black hover:scale-110
+              transition-all duration-300
+              backdrop-blur-md shadow-xl
+              items-center justify-center z-20
+            "
+                  aria-label="Previous image"
+                >
+                  ❮
+                </button>
+              )}
+
+              {/* IMAGE */}
               <img
                 src={photos[viewedIndex].url}
-                alt={photos[viewedIndex].title}
-                className="w-full h-auto max-h-[60vh] sm:max-h-[70vh] object-contain rounded-xl"
-                onContextMenu={(e) => e.preventDefault()}
-                onDragStart={(e) => e.preventDefault()}
-                style={{ userSelect: "none", pointerEvents: "none" }}
+                alt=""
+                className="w-full h-auto max-h-[60vh] sm:min-h-[70vh]  min-w-[80vh] sm:max-w-[80vh] object-contain rounded-xl"
+                draggable={false}
               />
+
+              {/* RIGHT ARROW */}
+              {viewedIndex < photos.length - 1 && (
+                <button
+                  onClick={goToNext}
+                  className="
+              absolute -right-12 top-1/2 -translate-y-1/2
+            md:hidden
+              w-8 h-8 rounded-full
+              bg-black/70 text-white
+              hover:bg-black hover:scale-110
+              transition-all duration-300
+              backdrop-blur-md shadow-xl
+              items-center justify-center z-20
+            "
+                  aria-label="Next image"
+                >
+                  ❯
+                </button>
+              )}
+
+              {/* CLOSE BUTTON */}
+              <button
+                onClick={closePhotoView}
+                className="absolute top-0 right-0 w-12 h-12 max-sm:w-8 bg-black/90 hover:bg-black text-white rounded-2xl text-xl font-bold shadow-2xl transition-all duration-200 z-30 flex items-center justify-center"
+                aria-label="Close"
+              >
+                ✕
+              </button>
             </div>
 
-            {/* Next Image Preview */}
+            {/* NEXT IMAGE THUMBNAIL (LG ONLY) */}
             {viewedIndex < photos.length - 1 && (
               <div
-                className="shrink-0 cursor-pointer transform scale-75 opacity-60 hover:opacity-80 hover:scale-90 transition-all duration-300"
+                className="hidden lg:block shrink-0 cursor-pointer transform scale-75 opacity-60 hover:opacity-80 hover:scale-90 transition-all duration-300"
                 onClick={goToNext}
               >
-                <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg p-2">
+                <div className="bg-white w-80 h-72 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg p-2">
                   <img
                     src={photos[viewedIndex + 1].url}
                     alt="Next"
-                    className="w-32 h-24 sm:w-40 sm:h-32 object-cover rounded-lg"
-                    onContextMenu={(e) => e.preventDefault()}
-                    onDragStart={(e) => e.preventDefault()}
-                    style={{ userSelect: "none", pointerEvents: "none" }}
+                    className="object-cover rounded-lg"
+                    draggable={false}
                   />
                 </div>
               </div>
             )}
 
-            {/* Select Button */}
+            {/* SELECT / DESELECT BUTTON */}
             <button
               onClick={() => toggleSelectPhoto(photos[viewedIndex])}
-              className={`absolute bottom-4 sm:bottom-6 left-1/2 transform -translate-x-1/2 px-3 sm:px-4 py-2 sm:py-3 rounded-xl font-semibold transition shadow-lg text-sm sm:text-base z-10 ${
+              className={`absolute -bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 sm:py-3 rounded-xl font-semibold shadow-lg transition text-sm sm:text-base z-10 ${
                 selectedPhotos.some((p) => p.key === photos[viewedIndex].key)
                   ? "bg-red-500 hover:bg-red-600 text-white"
                   : "bg-green-500 hover:bg-green-600 text-white"
@@ -454,30 +629,8 @@ const Gallery = () => {
             >
               {selectedPhotos.some((p) => p.key === photos[viewedIndex].key)
                 ? "Deselect"
-                : "Select"}{" "}
-              ₹10
+                : "Select"}
             </button>
-
-            {/* Close Button */}
-            <button
-              onClick={closePhotoView}
-              className="absolute top-4 sm:top-6 right-4 sm:right-6 bg-black/50 text-white rounded-full p-2 sm:p-3 hover:bg-black/70 transition shadow-lg z-10"
-            >
-              ✕
-            </button>
-
-            {/* Back Button */}
-            <button
-              onClick={closePhotoView}
-              className="absolute top-4 sm:top-6 left-4 sm:left-6 bg-black/50 text-white rounded-full p-2 sm:p-3 hover:bg-black/70 transition shadow-lg z-10"
-            >
-              ←
-            </button>
-
-            {/* Photo Counter */}
-            <div className="absolute top-4 sm:top-6 left-4 sm:left-6 bg-black/50 text-white px-3 sm:px-4 py-1 sm:py-2 rounded-lg text-sm font-medium shadow-lg z-10">
-              {viewedIndex + 1} / {photos.length}
-            </div>
           </div>
         </div>
       )}
