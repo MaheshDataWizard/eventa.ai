@@ -7,7 +7,6 @@ import toast from "react-hot-toast";
 import PhotoCardWithPayment from "../components/PhotoCardWithPayment.jsx";
 import Pagination from "../components/Pagination.jsx";
 import { useAppContext } from "../context/AppContext";
-import ThemeToggleBtn from "../components/ThemeToggleBtn.jsx";
 
 const ITEMS_PER_PAGE = 12;
 const PHOTO_PRICE = 10;
@@ -15,7 +14,7 @@ const PHOTO_PRICE = 10;
 const Gallery = () => {
   const { shareCode } = useParams();
   const navigate = useNavigate();
-  const { backendUrl, theme, setTheme } = useAppContext();
+  const { backendUrl } = useAppContext();
 
   const [photos, setPhotos] = useState([]);
   const [eventInfo, setEventInfo] = useState(null);
@@ -73,17 +72,17 @@ const Gallery = () => {
       if (viewedIndex === null) return;
 
       switch (e.key) {
-        case 'ArrowLeft':
+        case "ArrowLeft":
           goToPrev();
           break;
-        case 'ArrowRight':
+        case "ArrowRight":
           goToNext();
           break;
-        case 'Escape':
+        case "Escape":
           closePhotoView();
           break;
-        case ' ':
-        case 'Enter':
+        case " ":
+        case "Enter":
           toggleSelectPhoto(photos[viewedIndex]);
           e.preventDefault();
           break;
@@ -93,11 +92,11 @@ const Gallery = () => {
     };
 
     if (viewedIndex !== null) {
-      document.addEventListener('keydown', handleKeyDown);
+      document.addEventListener("keydown", handleKeyDown);
     }
 
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [viewedIndex, photos, selectedPhotos]);
   const toggleSelectPhoto = (photo) => {
@@ -136,7 +135,7 @@ const Gallery = () => {
 
     try {
       setIsPaying(true);
-      setPaymentStatus('pending');
+      setPaymentStatus("pending");
 
       const { data } = await axios.post(
         `${backendUrl}/api/payment/create-order`,
@@ -152,9 +151,9 @@ const Gallery = () => {
       if (data.success) {
         // Generate UPI URL based on selected method
         let upiUrl;
-        if (selectedPaymentMethod === 'phonepe') {
+        if (selectedPaymentMethod === "phonepe") {
           upiUrl = `tez://upi/pay?pa=${data.payment.upiId}&pn=${data.payment.photographerName}&am=${totalAmount}&cu=INR&tn=Payment for ${data.payment.eventName} photos`;
-        } else if (selectedPaymentMethod === 'gpay') {
+        } else if (selectedPaymentMethod === "gpay") {
           upiUrl = `tez://upi/pay?pa=${data.payment.upiId}&pn=${data.payment.photographerName}&am=${totalAmount}&cu=INR&tn=Payment for ${data.payment.eventName} photos`;
         }
 
@@ -165,7 +164,7 @@ const Gallery = () => {
         pollPaymentStatus(data.payment.merchantTransactionId);
       }
     } catch (error) {
-      setPaymentStatus('failed');
+      setPaymentStatus("failed");
       toast.error("Payment failed to initiate");
     } finally {
       setIsPaying(false);
@@ -181,8 +180,8 @@ const Gallery = () => {
         );
 
         if (data.success) {
-          if (data.paymentStatus === 'COMPLETED') {
-            setPaymentStatus('success');
+          if (data.paymentStatus === "COMPLETED") {
+            setPaymentStatus("success");
             setIsPaying(false);
             clearInterval(pollInterval);
             toast.success("Payment successful! Downloading photos...");
@@ -190,7 +189,7 @@ const Gallery = () => {
             // Auto download photos
             data.downloadUrls.forEach((download, index) => {
               setTimeout(() => {
-                const link = document.createElement('a');
+                const link = document.createElement("a");
                 link.href = download.url;
                 link.download = `photo_${index + 1}.jpg`;
                 document.body.appendChild(link);
@@ -201,8 +200,8 @@ const Gallery = () => {
 
             // Clear selection after successful payment
             setSelectedPhotos([]);
-          } else if (data.paymentStatus === 'FAILED') {
-            setPaymentStatus('failed');
+          } else if (data.paymentStatus === "FAILED") {
+            setPaymentStatus("failed");
             setIsPaying(false);
             clearInterval(pollInterval);
             toast.error("Payment failed");
@@ -217,8 +216,8 @@ const Gallery = () => {
     // Stop polling after 5 minutes
     setTimeout(() => {
       clearInterval(pollInterval);
-      if (paymentStatus === 'pending') {
-        setPaymentStatus('failed');
+      if (paymentStatus === "pending") {
+        setPaymentStatus("failed");
         setIsPaying(false);
         toast.error("Payment verification timeout");
       }
@@ -234,7 +233,8 @@ const Gallery = () => {
             Event Not Found
           </h2>
           <p className="text-gray-600 dark:text-gray-300 mb-6">
-            The event you're looking for doesn't exist or is no longer available.
+            The event you're looking for doesn't exist or is no longer
+            available.
           </p>
           <button
             onClick={() => navigate("/")}
@@ -272,8 +272,6 @@ const Gallery = () => {
                 <span className="mx-2">•</span>
                 🖼️ {eventInfo.photosCount} photos
               </p>
-
-              <ThemeToggleBtn theme={theme} setTheme={setTheme} className="mt-2" />
             </div>
 
             {/* CART + PAYMENT */}
@@ -317,23 +315,25 @@ const Gallery = () => {
                       Processing...
                     </span>
                   ) : (
-                    `Pay ₹${totalAmount} via ${selectedPaymentMethod === 'phonepe' ? 'PhonePe' : 'GPay'}`
+                    `Pay ₹${totalAmount} via ${
+                      selectedPaymentMethod === "phonepe" ? "PhonePe" : "GPay"
+                    }`
                   )}
                 </button>
 
-                {paymentStatus === 'pending' && (
+                {paymentStatus === "pending" && (
                   <p className="text-sm text-yellow-600 dark:text-yellow-400 text-center">
                     Complete payment in your UPI app...
                   </p>
                 )}
 
-                {paymentStatus === 'success' && (
+                {paymentStatus === "success" && (
                   <p className="text-sm text-green-600 dark:text-green-400 text-center">
                     Payment successful! Downloading photos...
                   </p>
                 )}
 
-                {paymentStatus === 'failed' && (
+                {paymentStatus === "failed" && (
                   <p className="text-sm text-red-600 dark:text-red-400 text-center">
                     Payment failed. Redirecting...
                   </p>
@@ -389,7 +389,10 @@ const Gallery = () => {
           className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4"
           onClick={closePhotoView}
         >
-          <div className="relative flex items-center justify-center w-full max-w-7xl gap-4" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="relative flex items-center justify-center w-full max-w-7xl gap-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Previous Image Preview */}
             {viewedIndex > 0 && (
               <div
@@ -403,7 +406,7 @@ const Gallery = () => {
                     className="w-32 h-24 sm:w-40 sm:h-32 object-cover rounded-lg"
                     onContextMenu={(e) => e.preventDefault()}
                     onDragStart={(e) => e.preventDefault()}
-                    style={{ userSelect: 'none', pointerEvents: 'none' }}
+                    style={{ userSelect: "none", pointerEvents: "none" }}
                   />
                 </div>
               </div>
@@ -417,7 +420,7 @@ const Gallery = () => {
                 className="w-full h-auto max-h-[60vh] sm:max-h-[70vh] object-contain rounded-xl"
                 onContextMenu={(e) => e.preventDefault()}
                 onDragStart={(e) => e.preventDefault()}
-                style={{ userSelect: 'none', pointerEvents: 'none' }}
+                style={{ userSelect: "none", pointerEvents: "none" }}
               />
             </div>
 
@@ -434,7 +437,7 @@ const Gallery = () => {
                     className="w-32 h-24 sm:w-40 sm:h-32 object-cover rounded-lg"
                     onContextMenu={(e) => e.preventDefault()}
                     onDragStart={(e) => e.preventDefault()}
-                    style={{ userSelect: 'none', pointerEvents: 'none' }}
+                    style={{ userSelect: "none", pointerEvents: "none" }}
                   />
                 </div>
               </div>
@@ -445,11 +448,14 @@ const Gallery = () => {
               onClick={() => toggleSelectPhoto(photos[viewedIndex])}
               className={`absolute bottom-4 sm:bottom-6 left-1/2 transform -translate-x-1/2 px-3 sm:px-4 py-2 sm:py-3 rounded-xl font-semibold transition shadow-lg text-sm sm:text-base z-10 ${
                 selectedPhotos.some((p) => p.key === photos[viewedIndex].key)
-                  ? 'bg-red-500 hover:bg-red-600 text-white'
-                  : 'bg-green-500 hover:bg-green-600 text-white'
+                  ? "bg-red-500 hover:bg-red-600 text-white"
+                  : "bg-green-500 hover:bg-green-600 text-white"
               }`}
             >
-              {selectedPhotos.some((p) => p.key === photos[viewedIndex].key) ? 'Deselect' : 'Select'} ₹10
+              {selectedPhotos.some((p) => p.key === photos[viewedIndex].key)
+                ? "Deselect"
+                : "Select"}{" "}
+              ₹10
             </button>
 
             {/* Close Button */}
