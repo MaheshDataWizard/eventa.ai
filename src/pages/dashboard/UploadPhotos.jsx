@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import { useAppContext } from "../../context/AppContext";
 
 const UploadPhotos = ({ eventId, eventName, onClose }) => {
@@ -21,7 +22,7 @@ const UploadPhotos = ({ eventId, eventName, onClose }) => {
   useEffect(() => {
     console.log("UploadPhotos mounted", { eventId, eventName });
     if (!eventId) {
-      alert("Event ID missing");
+      toast.error("Event ID missing");
       onClose?.();
     }
   }, [eventId, eventName, onClose]);
@@ -34,21 +35,21 @@ const UploadPhotos = ({ eventId, eventName, onClose }) => {
     if (!selected.length) return;
 
     if (selected.length > 1000) {
-      alert("Maximum 1000 photos allowed");
+      toast.error("Maximum 1000 photos allowed");
       e.target.value = "";
       return;
     }
 
     const invalidFiles = selected.filter(f => !f.type.startsWith("image/"));
     if (invalidFiles.length) {
-      alert(`Invalid file types: ${invalidFiles.map(f => f.name).join(", ")}`);
+      toast.error(`Invalid file types: ${invalidFiles.map(f => f.name).join(", ")}`);
       e.target.value = "";
       return;
     }
 
     const oversized = selected.filter(f => f.size > 50 * 1024 * 1024);
     if (oversized.length) {
-      alert(`Files too large: ${oversized.map(f => f.name).join(", ")}`);
+      toast.error(`Files too large: ${oversized.map(f => f.name).join(", ")}`);
       e.target.value = "";
       return;
     }
@@ -97,7 +98,10 @@ const UploadPhotos = ({ eventId, eventName, onClose }) => {
   };
 
   const uploadToR2 = useCallback(async () => {
-    if (!files.length) return alert("Please select photos");
+    if (!files.length) {
+      toast.error("Please select photos");
+      return;
+    }
 
     try {
       setLoading(true);
@@ -145,13 +149,16 @@ const UploadPhotos = ({ eventId, eventName, onClose }) => {
         try { await confirmUploads(batchResults); } catch (err) { console.error("Batch confirm failed:", err); }
       }
 
-      alert(`Upload complete! ${allResults.filter(r => r.success).length}/${files.length} photos uploaded.`);
+      const successCount = allResults.filter(r => r.success).length;
+      toast.success(`Upload complete! ${successCount}/${files.length} photos uploaded.`);
       setFiles([]);
       onClose?.();
 
     } catch (err) {
       console.error("Upload error:", err);
-      setErrors(prev => [...prev, err.message || "Upload failed"]);
+      const errorMessage = err.response?.data?.message || err.message || "Upload failed";
+      toast.error(errorMessage);
+      setErrors(prev => [...prev, errorMessage]);
     } finally {
       setLoading(false);
       setUploadProgress(0);

@@ -3,7 +3,7 @@ import React from "react";
 import { motion } from "motion/react";
 import EventCard from "./EventCard";
 
-const EventsSection = ({ events, loading, setShowCreateEvent }) => {
+const EventsSection = ({ events, loading, setShowCreateEvent, onEventDelete }) => {
   return (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
@@ -33,7 +33,7 @@ const EventsSection = ({ events, loading, setShowCreateEvent }) => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <EventCard key={event.id} event={event} onDelete={onEventDelete} />
           ))}
         </div>
       )}

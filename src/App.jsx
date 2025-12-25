@@ -1,7 +1,7 @@
 // App.jsx
-import React, { useContext } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AppContext } from "./context/AppContext";
+import React from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Dashboard from "./pages/dashboard/Dashboard";
@@ -22,6 +22,15 @@ const LoginRoute = ({ children }) => {
 const App = () => {
   return (
     <div>
+      <Toaster 
+        position="top-center"
+        containerStyle={{
+          top: '2rem',
+        }}
+        toastOptions={{
+          duration: 3000,
+        }}
+      />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<LoginRoute><Login /></LoginRoute>} />

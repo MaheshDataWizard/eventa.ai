@@ -16,25 +16,33 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [showCreateEvent, setShowCreateEvent] = useState(false);
 
+  const fetchEvents = async () => {
+    try {
+      setLoading(true);
+      const res = await axios.get(`${backendUrl}/api/events`, {
+        withCredentials: true,
+      });
+      if (res.data.success) {
+        setEvents(res.data.events);
+      }
+    } catch (err) {
+      console.error("Events fetch failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (!user) return;
-
-    const fetchEvents = async () => {
-      try {
-        const res = await axios.get(`${backendUrl}/api/events`, {
-          withCredentials: true,
-        });
-        if (res.data.success) {
-          setEvents(res.data.events);
-        }
-      } catch (err) {
-        console.error("Events fetch failed");
-      }
-      setLoading(false);
-    };
-
     fetchEvents();
   }, [user]);
+
+  const handleEventDelete = (deletedEventId) => {
+    // Remove the deleted event from the list
+    setEvents((prevEvents) =>
+      prevEvents.filter((event) => (event._id || event.id) !== deletedEventId)
+    );
+  };
 
   const logout = async () => {
     try {
@@ -59,6 +67,7 @@ const Dashboard = () => {
           events={events}
           loading={loading}
           setShowCreateEvent={setShowCreateEvent}
+          onEventDelete={handleEventDelete}
         />
       )}
 

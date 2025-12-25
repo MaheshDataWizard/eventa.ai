@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useAppContext } from "../../../context/AppContext";
 
@@ -56,10 +57,13 @@ const CreateEventModal = ({ onClose }) => {
         { withCredentials: true }
       );
 
+      toast.success("Event created successfully!");
       navigate("/dashboard");
       window.location.reload();
     } catch (err) {
-      // Error handled silently
+      const errorMessage = err.response?.data?.message || "Failed to create event";
+      toast.error(errorMessage);
+      console.error("Create event error:", err);
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,7 @@
 // pages/dashboard/PaymentSettings.jsx
 import React, { useState } from "react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import { useAppContext } from "../../../context/AppContext";
 
 const PaymentSettings = () => {
@@ -19,9 +20,11 @@ const PaymentSettings = () => {
       await axios.post(`${backendUrl}/api/photographer/payment-config`, credentials, {
         withCredentials: true
       });
-      alert("Payment credentials saved!");
+      toast.success("Payment credentials saved!");
     } catch (error) {
-      console.error("Failed to save");
+      const errorMessage = error.response?.data?.message || "Failed to save payment credentials";
+      toast.error(errorMessage);
+      console.error("Failed to save", error);
     } finally {
       setLoading(false);
     }
