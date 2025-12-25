@@ -22,11 +22,17 @@ const ThemeToggleBtn = () => {
         }
     }, [theme])
     return (
-        <>
-            <button>{
-                theme === 'dark' ? <img src={assets.sun_icon} className='size-8.5 p-1.5 border border-gray-500 rounded-full' alt="" /> : <img src={assets.moon_icon} className='size-8.5 p-1.5 border border-gray-500 rounded-full' alt="" />
-            }</button>
-        </>
+        <button
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            className="p-1.5 border border-gray-500 dark:border-gray-400 rounded-full hover:scale-110 transition-transform cursor-pointer"
+            aria-label="Toggle theme"
+        >
+            {theme === 'dark' ? (
+                <img src={assets.sun_icon} className='w-6 h-6' alt="Light mode" />
+            ) : (
+                <img src={assets.moon_icon} className='w-6 h-6' alt="Dark mode" />
+            )}
+        </button>
     )
 }
 

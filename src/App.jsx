@@ -11,7 +11,7 @@ import { useAppContext } from "./context/AppContext";
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAppContext();
-  return user ? children : <Navigate to="/login" />;
+  return user ? children : <Navigate to="/" />;
 };
 
 const LoginRoute = ({ children }) => {
@@ -34,6 +34,7 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<LoginRoute><Login /></LoginRoute>} />
+        {/* Login route redirects to home with modal - keeping for backward compatibility */}
         <Route path="/event/:shareCode" element={<Gallery />} />
         <Route path="/payment/success" element={<PaymentSuccess />} />
 

@@ -5,10 +5,9 @@ import { motion } from "motion/react";
 import { useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 
-const Navbar = () => {
-  const [sideBarOpen, setSideBarOpen] = useState(false);
+const Navbar = ({ onLoginClick }) => {
   const navigate = useNavigate();
-  const { cartItem, setShowPayment, theme } = useAppContext();
+  const { cartItem, setShowPayment, theme, user } = useAppContext();
   
   // ✅ ONLY ADDED: Cart count calculation
   const cartCount = cartItem ? cartItem.length : 0;
@@ -25,48 +24,26 @@ const Navbar = () => {
         eventa.<span className="text-primary">ai</span>
       </p>
 
-      {/* ✅ SIDEBAR - UNCHANGED */}
-      <div
-        className={`text-gray-700 dark:text-white sm:text:sm ${
-          !sideBarOpen
-            ? "max-sm:w-0 overflow-hidden"
-            : "max-sm:w-60 max-sm:pl-10"
-        } max-sm:fixed top-0 bottom-0 right-0 max-sm:min-h-screen max-sm:h-full max-sm:flex-col max-sm:bg-primary max-sm:backdrop-blur-xl max-sm:text-white max-sm:pt-20 flex sm:items-center gap-5 transition-all`}
-      >
-        <img
-          src={assets.close_icon}
-          onClick={() => setSideBarOpen(false)}
-          className="w-5 absolute right-4 top-4 sm:hidden"
-          alt=""
-        />
-        <div>
-          <a
-            onClick={() => navigate("/login")}
-            className="sm:hidden sm:hover:border-b border-2 border-black px-4 py-2 w-[80%] rounded-md bg-black"
-          >
-            login
-          </a>
-        </div>
-      </div>
-
-      {/* ✅ RIGHT SECTION - ONLY CART FIXED */}
+      {/* ✅ RIGHT SECTION */}
       <div className="flex items-center gap-2 sm:gap-4">
         <ThemeToggleBtn />
         
-        <img
-          src={theme === "dark" ? assets.menu_icon_dark : assets.menu_icon}
-          onClick={() => setSideBarOpen(true)}
-          className="w-9 sm:hidden"
-          alt=""
-        />
-
-        {/* ✅ LOGIN BUTTON - UNCHANGED */}
-        <a
-          onClick={() => navigate("/login")}
-          className="text-sm max-sm:hidden flex items-center gap-2 bg-primary text-white px-6 py-2 rounded-full cursor-pointer hover:scale-103 transition-all"
-        >
-          login <img src={assets.arrow_icon} alt="" width={14} />
-        </a>
+        {/* ✅ LOGIN BUTTON - Direct button for all screen sizes */}
+        {user ? (
+          <button
+            onClick={() => navigate("/dashboard")}
+            className="text-sm flex items-center gap-2 bg-primary text-white px-4 sm:px-6 py-2 rounded-full cursor-pointer hover:scale-103 transition-all"
+          >
+            Dashboard <img src={assets.arrow_icon} alt="" width={14} />
+          </button>
+        ) : (
+          <button
+            onClick={onLoginClick}
+            className="text-sm flex items-center gap-2 bg-primary text-white px-4 sm:px-6 py-2 rounded-full cursor-pointer hover:scale-103 transition-all"
+          >
+            Login <img src={assets.arrow_icon} alt="" width={14} />
+          </button>
+        )}
       </div>
     </motion.div>
   );
