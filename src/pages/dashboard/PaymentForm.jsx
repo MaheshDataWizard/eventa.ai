@@ -1,5 +1,6 @@
 // PaymentForm.jsx
 import React, { useState } from "react";
+import toast from "react-hot-toast";
 
 const PaymentForm = ({ amount, onSuccess }) => {
   const [method, setMethod] = useState("gpay");
@@ -12,11 +13,11 @@ const PaymentForm = ({ amount, onSuccess }) => {
     // TODO: integrate real GPay / PhonePe / backend here.
     // For now, just simulate success and call onSuccess.
     if (!name || !upiId) {
-      alert("Please fill all details");
+      toast.error("Please fill all details");
       return;
     }
 
-    alert(`Payment of ₹${amount} via ${method.toUpperCase()} simulated!`);
+    toast.success(`Payment of ₹${amount} via ${method.toUpperCase()} simulated!`);
     onSuccess(); // tell parent that payment is done
   };
 

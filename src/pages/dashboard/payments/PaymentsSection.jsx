@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import { useAppContext } from "../../../context/AppContext";
 
 const PaymentsSection = () => {
@@ -21,7 +22,9 @@ const PaymentsSection = () => {
           setTotalEarnings(data.totalEarnings);
         }
       } catch (error) {
-        console.error("Failed to fetch earnings");
+        const errorMessage = error.response?.data?.message || "Failed to fetch earnings";
+        toast.error(errorMessage);
+        console.error("Failed to fetch earnings", error);
       } finally {
         setLoading(false);
       }
