@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { motion } from "motion/react";
 import axios from "axios";
 import { useParams, useNavigate } from "react-router-dom";
@@ -7,13 +7,18 @@ import toast from "react-hot-toast";
 import PhotoCardWithPayment from "../components/PhotoCardWithPayment.jsx";
 import Pagination from "../components/Pagination.jsx";
 import { useAppContext } from "../context/AppContext";
-
-
+import {
+  initImageCache,
+  getCachedImageUrl,
+  fetchAndCacheImage,
+  preloadImages,
+  clearExpiredCache,
+} from "../utils/imageCache.js";
 
 const ITEMS_PER_PAGE = 12;
 const PHOTO_PRICE = 10;
 
-// IndexedDB setup for photo caching
+// IndexedDB setup for metadata caching (event info, photo list)
 const DB_NAME = "PhotoGalleryDB";
 const STORE_NAME = "photos";
 let db;
@@ -84,12 +89,30 @@ const Gallery = () => {
   const [paymentStatus, setPaymentStatus] = useState(null);
   const [viewedIndex, setViewedIndex] = useState(null);
   const [cacheStatus, setCacheStatus] = useState("checking"); // 'checking', 'cached', 'fetching'
+  const [preloadProgress, setPreloadProgress] = useState(0);
+  const blobUrlRefs = useRef(new Map()); // Store blob URLs to revoke later
 
   const totalAmount = selectedPhotos.length * PHOTO_PRICE;
 
   /* ---------------- INITIALIZE CACHE ---------------- */
   useEffect(() => {
     initDB().catch(console.error);
+    initImageCache().catch(console.error);
+    // Clean up expired cache on mount
+    clearExpiredCache().catch(console.error);
+  }, []);
+
+  /* ---------------- CLEANUP BLOB URLS ---------------- */
+  useEffect(() => {
+    return () => {
+      // Revoke all blob URLs on unmount to prevent memory leaks
+      blobUrlRefs.current.forEach((url) => {
+        if (url && url.startsWith("blob:")) {
+          URL.revokeObjectURL(url);
+        }
+      });
+      blobUrlRefs.current.clear();
+    };
   }, []);
 
   /* ---------------- FETCH GALLERY WITH CACHE ---------------- */
@@ -103,7 +126,24 @@ const Gallery = () => {
         const cachedData = await getCachedPhotos(shareCode);
         if (cachedData) {
           setEventInfo(cachedData.eventInfo);
-          setPhotos(cachedData.photos);
+          
+          // Convert cached photos to use blob URLs from image cache
+          const photosWithBlobUrls = await Promise.all(
+            cachedData.photos.map(async (photo) => {
+              const originalUrl = photo.originalUrl || photo.url; // Preserve original URL
+              const blobUrl = await getCachedImageUrl(photo.key);
+              if (blobUrl) {
+                blobUrlRefs.current.set(photo.key, blobUrl);
+                return { ...photo, url: blobUrl, originalUrl, cached: true };
+              }
+              // If blob not cached, fetch and cache it
+              const newBlobUrl = await fetchAndCacheImage(originalUrl, photo.key, shareCode);
+              blobUrlRefs.current.set(photo.key, newBlobUrl);
+              return { ...photo, url: newBlobUrl, originalUrl, cached: false };
+            })
+          );
+          
+          setPhotos(photosWithBlobUrls);
           setCacheStatus("cached");
           toast.success("Loaded from cache! ⚡", { duration: 2000 });
 
@@ -130,17 +170,79 @@ const Gallery = () => {
         const newPhotos = data.images.map((img, i) => ({
           id: i + 1,
           key: img.key,
-          url: img.url,
+          url: img.url, // Original server URL (will be replaced with blob URLs)
+          originalUrl: img.url, // Preserve original URL for fallback
           size: img.size,
         }));
 
-        // 3. CACHE THE DATA
+        // 3. CACHE THE METADATA
         setEventInfo(newEventInfo);
-        setPhotos(newPhotos);
         await cachePhotos(shareCode, newPhotos, newEventInfo);
+        
+        // 4. CONVERT TO BLOB URLS AND CACHE IMAGES
+        // First, show photos with server URLs for immediate display
+        setPhotos(newPhotos);
         setCacheStatus("cached");
+        setLoading(false);
 
-        toast.success("Cached for offline use! 📱", { duration: 2000 });
+        // Then, preload and cache images in background
+        toast.success("Loading images... 📱", { duration: 2000 });
+        
+        // Preload first batch immediately for visible photos
+        const visiblePhotos = newPhotos.slice(0, ITEMS_PER_PAGE * 2);
+        const visibleWithBlobs = await Promise.all(
+          visiblePhotos.map(async (photo) => {
+            const blobUrl = await fetchAndCacheImage(photo.url, photo.key, shareCode);
+            blobUrlRefs.current.set(photo.key, blobUrl);
+            return { ...photo, url: blobUrl, originalUrl: photo.originalUrl, cached: true };
+          })
+        );
+        
+        // Update visible photos with blob URLs
+        setPhotos((prev) => {
+          const updated = [...prev];
+          visibleWithBlobs.forEach((photo) => {
+            const index = updated.findIndex((p) => p.key === photo.key);
+            if (index !== -1) {
+              updated[index] = photo;
+            }
+          });
+          return updated;
+        });
+
+        // Preload remaining images in background
+        const remainingPhotos = newPhotos.slice(ITEMS_PER_PAGE * 2);
+        if (remainingPhotos.length > 0) {
+          preloadImages(
+            remainingPhotos.map((p) => ({ key: p.key, url: p.url })),
+            shareCode,
+            (current, total) => {
+              setPreloadProgress(Math.round((current / total) * 100));
+            }
+          ).then((results) => {
+            // Update photos with cached blob URLs
+            setPhotos((prev) => {
+              const updated = [...prev];
+              results.forEach((result) => {
+                if (result.success) {
+                  const index = updated.findIndex((p) => p.key === result.key);
+                  if (index !== -1) {
+                    blobUrlRefs.current.set(result.key, result.url);
+                    updated[index] = { 
+                      ...updated[index], 
+                      url: result.url, 
+                      originalUrl: updated[index].originalUrl || updated[index].url,
+                      cached: true 
+                    };
+                  }
+                }
+              });
+              return updated;
+            });
+            setPreloadProgress(100);
+            toast.success("All images cached! 🎉", { duration: 2000 });
+          });
+        }
       } catch (err) {
         setError("Event not found");
         console.error("Gallery fetch error:", err);
@@ -170,8 +272,25 @@ const Gallery = () => {
           }));
 
           setEventInfo(newEventInfo);
-          setPhotos(newPhotos);
           await cachePhotos(shareCode, newPhotos, newEventInfo);
+          
+          // Update photos with cached blob URLs if available
+          const photosWithBlobs = await Promise.all(
+            newPhotos.map(async (photo) => {
+              const originalUrl = photo.originalUrl || photo.url;
+              const blobUrl = await getCachedImageUrl(photo.key);
+              if (blobUrl) {
+                blobUrlRefs.current.set(photo.key, blobUrl);
+                return { ...photo, url: blobUrl, originalUrl, cached: true };
+              }
+              // Fetch and cache if not already cached
+              const newBlobUrl = await fetchAndCacheImage(originalUrl, photo.key, shareCode);
+              blobUrlRefs.current.set(photo.key, newBlobUrl);
+              return { ...photo, url: newBlobUrl, originalUrl, cached: false };
+            })
+          );
+          
+          setPhotos(photosWithBlobs);
         }
       } catch (err) {
         console.log("Background refresh failed:", err);
@@ -374,9 +493,14 @@ const Gallery = () => {
           Checking cache...
         </div>
       )}
-      {cacheStatus === "cached" && (
+      {cacheStatus === "cached" && preloadProgress > 0 && preloadProgress < 100 && (
+        <div className="fixed top-20 right-4 bg-blue-500 text-white px-4 py-2 rounded-full text-sm z-50 shadow-lg">
+          Caching images... {preloadProgress}%
+        </div>
+      )}
+      {cacheStatus === "cached" && (preloadProgress === 0 || preloadProgress === 100) && (
         <div className="fixed top-20 right-4 bg-green-500 text-white px-4 py-2 rounded-full text-sm z-50 shadow-lg">
-          Cached! ⚡
+          {preloadProgress === 100 ? "All cached! ⚡" : "Cached! ⚡"}
         </div>
       )}
 
