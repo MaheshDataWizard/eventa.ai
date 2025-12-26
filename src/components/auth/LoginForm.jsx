@@ -23,20 +23,20 @@ const LoginForm = ({
           onClick={() => setLoginMethod("otp")}
           className={
             loginMethod === "otp"
-              ? "font-semibold underline"
-              : "text-gray-600 dark:text-gray-400"
+              ? "font-semibold underline bg-linear-to-r from-indigo-500 to-purple-600 bg-clip-text text-transparent hover:from-indigo-600 hover:to-purple-700 transition-all duration-300"
+              : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors duration-200"
           }
         >
           Login with OTP
         </button>
-        <span className="text-gray-400">|</span>
+        <span className="text-gray-400 dark:text-gray-500">|</span>
         <button
           type="button"
           onClick={() => setLoginMethod("password")}
           className={
             loginMethod === "password"
-              ? "font-semibold underline"
-              : "text-gray-600 dark:text-gray-400"
+              ? "font-semibold underline bg-linear-to-r from-indigo-500 to-purple-600 bg-clip-text text-transparent hover:from-indigo-600 hover:to-purple-700 transition-all duration-300"
+              : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors duration-200"
           }
         >
           Login with Password
