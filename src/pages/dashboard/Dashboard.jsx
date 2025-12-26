@@ -46,14 +46,14 @@ const Dashboard = () => {
 
   const logout = async () => {
     try {
-      localStorage.removeItem("user");
       await axios.post(`${backendUrl}/api/user/logout`, {}, { withCredentials: true });
     } catch (error) {
       console.error("Logout error:", error);
+    } finally {
+      localStorage.removeItem("user");
+      setUser(null);
+      navigate("/");
     }
-    localStorage.removeItem("user");
-    setUser(null);
-    navigate("/login");
   };
 
   return (

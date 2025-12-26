@@ -6,6 +6,8 @@ import PhotoCardWithPayment from "../components/PhotoCardWithPayment.jsx";
 import Pagination from "../components/Pagination.jsx";
 import GalleryHeader from "../components/gallery/GalleryHeader.jsx";
 import PhotoViewer from "../components/gallery/PhotoViewer.jsx";
+import ThemeToggleBtn from "../components/ThemeToggleBtn.jsx";
+import Footer from "../components/Footer.jsx";
 import { useAppContext } from "../context/AppContext";
 import { useGalleryData } from "../hooks/useGalleryData.js";
 import { usePayment } from "../hooks/usePayment.js";
@@ -112,7 +114,12 @@ const Gallery = () => {
 
   /* ---------------- UI ---------------- */
   return (
-    <div className="min-h-screen px-3 sm:px-6 py-6 bg-gray-50 dark:bg-gray-900 text-black dark:text-white">
+    <div className="min-h-screen px-3 sm:px-6 py-6 bg-gray-50 dark:bg-gray-900 text-black dark:text-white relative">
+      {/* Theme Toggle - Top right */}
+      <div className="fixed top-4 right-4 z-40">
+        <ThemeToggleBtn />
+      </div>
+
       {/* CACHE STATUS - Top-right corner */}
       {cacheStatus === "checking" && (
         <motion.div
@@ -221,6 +228,23 @@ const Gallery = () => {
         closePhotoView={closePhotoView}
         showSwipeHint={showSwipeHint}
       />
+
+      {/* FOOTER */}
+      {eventInfo && (
+        <Footer
+          photographerInfo={{
+            name: eventInfo.photographer,
+            email: "contact@eventa.ai",
+            phone: "+91 9876543210",
+            socialMedia: {
+              facebook: "https://facebook.com",
+              instagram: "https://instagram.com",
+              linkedin: "https://linkedin.com",
+              twitter: "https://twitter.com",
+            },
+          }}
+        />
+      )}
     </div>
   );
 };
