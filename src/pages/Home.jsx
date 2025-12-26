@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import ContactUs from "../components/ContactUs";
-import LoginModal from "../components/LoginModal";
+import LoginModal from "../components/auth/LoginModal";
 import { useAppContext } from "../context/AppContext";
 import { motion } from "motion/react";
 
