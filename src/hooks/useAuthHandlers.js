@@ -190,8 +190,78 @@ export const useAuthHandlers = ({
     }
   }, [backendUrl, formData, setMode, setLoginMethod, setFormData, setLoadingState]);
 
+const handleSendSignupOTP = useCallback(async (e) => {
+  // if called from form submit, e may exist
+  if (e?.preventDefault) e.preventDefault();
+
+  if (!formData.email) {
+    toast.error("Please enter your email");
+    return;
+  }
+
+  setLoadingState(true);
+  try {
+    const { data } = await axios.post(
+      `${backendUrl}/api/user/send-signup-otp`,
+      { email: formData.email },
+      { withCredentials: true }
+    );
+
+    if (data.success) {
+      toast.success("OTP sent to your email!");
+      // ❌ do NOT call setMode("signup-otp") here
+      // SignupForm already does setSignupStep("otp")
+    }
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Failed to send OTP");
+  } finally {
+    setLoadingState(false);   // ✅ always reset loading
+  }
+}, [backendUrl, formData.email, setLoadingState]);
+
+const handleVerifySignupOTP = useCallback(
+  async (e) => {
+    e.preventDefault();
+    if (!formData.otp) {
+      return toast.error("Please enter OTP");
+    }
+
+    setLoadingState(true);
+    try {
+      const { data } = await axios.post(
+        `${backendUrl}/api/user/verify-signup-otp`,
+        {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          password: formData.password,
+          role: "photographer",
+          otp: formData.otp,
+        },
+        { withCredentials: true }
+      );
+
+      if (data.success) {
+        toast.success("Account created successfully!");
+        setUser(data.user);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        onClose();
+        navigate("/dashboard");
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Invalid OTP");
+    } finally {
+      setLoadingState(false);
+    }
+  },
+  [backendUrl, formData, setUser, onClose, navigate, setLoadingState]
+);
+
+
   return {
     loading,
+    handleSendSignupOTP,
+    handleVerifySignupOTP,
     handleSendOTP,
     handleVerifyOTP,
     handlePasswordLogin,
