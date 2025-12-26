@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { useParams, useNavigate } from "react-router-dom";
 
@@ -8,6 +8,7 @@ import GalleryHeader from "../components/gallery/GalleryHeader.jsx";
 import PhotoViewer from "../components/gallery/PhotoViewer.jsx";
 import ThemeToggleBtn from "../components/ThemeToggleBtn.jsx";
 import Footer from "../components/Footer.jsx";
+import LoginModal from "../components/auth/LoginModal.jsx";
 import { useAppContext } from "../context/AppContext";
 import { useGalleryData } from "../hooks/useGalleryData.js";
 import { usePayment } from "../hooks/usePayment.js";
@@ -21,15 +22,19 @@ const Gallery = () => {
 
   const [selectedPhotos, setSelectedPhotos] = useState([]);
   const [page, setPage] = useState(1);
+  const [showLoginModal, setShowLoginModal] = useState(false);
 
-  const {
-    photos,
-    eventInfo,
-    loading,
-    error,
-    cacheStatus,
+  // ✅ PERFECT ROUTE DETECTION
+  const isPrivateRoute = shareCode?.startsWith('private_') || false;
+  const { 
+    photos, 
+    eventInfo, 
+    loading, 
+    error, 
+    cacheStatus, 
     preloadProgress,
-  } = useGalleryData(shareCode, backendUrl);
+    routeType 
+  } = useGalleryData(shareCode, backendUrl, isPrivateRoute);
 
   const {
     viewedIndex,
@@ -62,10 +67,9 @@ const Gallery = () => {
   );
 
   /* ---------------- KEYBOARD NAVIGATION ---------------- */
-  React.useEffect(() => {
+  useEffect(() => {
     const handleKeyDown = (e) => {
       if (viewedIndex === null) return;
-
       switch (e.key) {
         case "Escape":
           closePhotoView();
@@ -75,57 +79,125 @@ const Gallery = () => {
           toggleSelectPhoto(photos[viewedIndex]);
           e.preventDefault();
           break;
-        default:
-          break;
       }
     };
 
     if (viewedIndex !== null) {
       document.addEventListener("keydown", handleKeyDown);
     }
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [viewedIndex, photos, closePhotoView, toggleSelectPhoto]);
 
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [viewedIndex, photos]);
+  /* ---------------- LOADING ---------------- */
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center py-12 px-4">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-500 rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-lg text-gray-600 dark:text-gray-300">Loading photos...</p>
+          {cacheStatus === "fetching" && <p className="text-sm text-gray-500 mt-2">Fetching from server</p>}
+          {cacheStatus === "checking" && <p className="text-sm text-gray-500 mt-2">Checking cache...</p>}
+        </div>
+      </div>
+    );
+  }
 
-  /* ---------------- ERROR ---------------- */
+  /* ---------------- PRIVATE EVENT ERROR (PERFECT) ---------------- */
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-        <div className="text-center p-8">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">
-            Event Not Found
-          </h2>
-          <p className="text-gray-600 dark:text-gray-300 mb-6">
-            The event you're looking for doesn't exist or is no longer
-            available.
-          </p>
-          <button
-            onClick={() => navigate("/")}
-            className="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-semibold transition-colors"
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center py-8 px-4 sm:px-6">
+        <div className="w-full max-w-sm">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 dark:border-gray-700/50 p-6 sm:p-8 overflow-hidden relative"
           >
-            ← Back to Home
+            {/* Gradient Border */}
+            <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-indigo-500/10 -m-1" />
+            
+            {/* Icon */}
+            <div className="relative z-10 w-16 h-16 mx-auto mb-5 bg-gradient-to-br from-orange-400 to-orange-500 rounded-2xl flex items-center justify-center shadow-xl">
+              <svg className="w-8 h-8 text-white drop-shadow-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+
+            {/* Title */}
+            <h2 className="relative z-10 text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3 text-center leading-tight">
+              Private Gallery
+            </h2>
+
+            {/* Message */}
+            <p className="relative z-10 text-sm sm:text-base text-gray-600 dark:text-gray-300 mb-6 text-center leading-relaxed px-2">
+              {error}
+            </p>
+
+            {/* Buttons */}
+            <div className="relative z-10 space-y-3">
+              <button
+                onClick={() => setShowLoginModal(true)}
+                className="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-2xl transform hover:-translate-y-1 active:scale-[0.98] transition-all duration-200 text-sm sm:text-base focus:ring-4 focus:ring-blue-500/50"
+              >
+                🔐 Log In to View
+              </button>
+              
+              <button
+                onClick={() => navigate(-1)}
+                className="w-full py-3 px-4 bg-white/60 dark:bg-gray-700/60 hover:bg-white dark:hover:bg-gray-600 border-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 font-semibold rounded-2xl shadow-md hover:shadow-xl transform hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 text-sm sm:text-base backdrop-blur-sm"
+              >
+                ← Go Back
+              </button>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Login Modal */}
+        <LoginModal 
+          isOpen={showLoginModal} 
+          onClose={() => setShowLoginModal(false)}
+          onSuccess={() => window.location.reload()}
+        />
+      </div>
+    );
+  }
+
+  /* ---------------- NO PHOTOS ---------------- */
+  if (photos.length === 0) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4">
+        <div className="text-center p-8 max-w-md">
+          <div className="w-24 h-24 mx-auto mb-6 bg-gray-100 dark:bg-gray-800 rounded-2xl flex items-center justify-center">
+            <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">No Photos Yet</h2>
+          <p className="text-gray-600 dark:text-gray-300 mb-8">This event has no photos uploaded yet. Check back later!</p>
+          <button
+            onClick={() => navigate(-1)}
+            className="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+          >
+            ← Back
           </button>
         </div>
       </div>
     );
   }
 
-  /* ---------------- UI ---------------- */
+  /* ---------------- MAIN UI ---------------- */
   return (
     <div className="min-h-screen px-3 sm:px-6 py-6 bg-gray-50 dark:bg-gray-900 text-black dark:text-white relative">
-      {/* Theme Toggle - Top right */}
+      {/* Theme Toggle */}
       <div className="fixed top-4 right-4 z-40">
         <ThemeToggleBtn />
       </div>
 
-      {/* CACHE STATUS - Top-right corner */}
+      {/* Cache Status */}
       {cacheStatus === "checking" && (
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="fixed top-4 right-2 sm:top-6 sm:right-4 bg-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 animate-pulse shadow-lg"
+          className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 animate-pulse shadow-lg"
         >
           Checking cache...
         </motion.div>
@@ -134,7 +206,7 @@ const Gallery = () => {
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="fixed top-4 right-2 sm:top-6 sm:right-4 bg-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 shadow-lg"
+          className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 shadow-lg"
         >
           Caching images... {preloadProgress}%
         </motion.div>
@@ -143,7 +215,7 @@ const Gallery = () => {
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="fixed top-4 right-2 sm:top-6 sm:right-4 bg-green-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 shadow-lg"
+          className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-green-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 shadow-lg"
         >
           {preloadProgress === 100 ? "All cached! ⚡" : "Cached! ⚡"}
         </motion.div>
@@ -160,49 +232,34 @@ const Gallery = () => {
         handlePayment={handlePayment}
       />
 
-      {/* GALLERY GRID */}
+      {/* Gallery Grid */}
       <div className="max-w-7xl mx-auto">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
-            <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-            <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base">
-              Loading photos...
-            </p>
-          </div>
-        ) : currentPhotos.length === 0 ? (
-          <div className="text-center py-20">
-            <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base">
-              No photos available
-            </p>
-          </div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.3 }}
-            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-2 sm:gap-3 md:gap-4"
-          >
-            {currentPhotos.map((photo, index) => (
-              <motion.div
-                key={photo.key}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: index * 0.05, duration: 0.3 }}
-                className="w-full"
-              >
-                <PhotoCardWithPayment
-                  photo={photo}
-                  selected={selectedPhotos.some((p) => p.key === photo.key)}
-                  onToggleSelect={() => toggleSelectPhoto(photo)}
-                  onView={handleViewPhoto}
-                />
-              </motion.div>
-            ))}
-          </motion.div>
-        )}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
+          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-2 sm:gap-3 md:gap-4"
+        >
+          {currentPhotos.map((photo, index) => (
+            <motion.div
+              key={photo.key}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: index * 0.05, duration: 0.3 }}
+              className="w-full"
+            >
+              <PhotoCardWithPayment
+                photo={photo}
+                selected={selectedPhotos.some((p) => p.key === photo.key)}
+                onToggleSelect={() => toggleSelectPhoto(photo)}
+                onView={handleViewPhoto}
+              />
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
 
-      {/* PAGINATION */}
+      {/* Pagination */}
       {photos.length > ITEMS_PER_PAGE && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -218,7 +275,7 @@ const Gallery = () => {
         </motion.div>
       )}
 
-      {/* PHOTO VIEWER */}
+      {/* Photo Viewer */}
       <PhotoViewer
         photos={photos}
         viewedIndex={viewedIndex}
@@ -229,7 +286,7 @@ const Gallery = () => {
         showSwipeHint={showSwipeHint}
       />
 
-      {/* FOOTER */}
+      {/* Footer */}
       {eventInfo && (
         <Footer
           photographerInfo={{
