@@ -1,9 +1,8 @@
 import React, { useRef, useEffect, useCallback, useState } from "react";
-import { motion } from "motion/react";
+import { motion } from "framer-motion";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Keyboard, FreeMode } from "swiper/modules";
+import { Keyboard, FreeMode } from "swiper/modules";
 import "swiper/css";
-import "swiper/css/navigation";
 import "swiper/css/free-mode";
 
 const PhotoViewer = ({
@@ -17,59 +16,48 @@ const PhotoViewer = ({
 }) => {
   const swiperRef = useRef(null);
   const startY = useRef(0);
+  const startX = useRef(0);
   const [isDraggingVertically, setIsDraggingVertically] = useState(false);
 
   useEffect(() => {
     if (swiperRef.current && viewedIndex !== null) {
-      swiperRef.current.slideTo(viewedIndex);
+      swiperRef.current.slideTo(viewedIndex, 0);
     }
   }, [viewedIndex]);
 
-  // ✅ FIXED MOBILE DRAG-TO-CLOSE (doesn't interfere with swipe)
-  const handleTouchStart = useCallback((e) => {
+  /* ---------------- Touch logic ---------------- */
+  const handleTouchStart = (e) => {
     startY.current = e.touches[0].clientY;
+    startX.current = e.touches[0].clientX;
     setIsDraggingVertically(false);
-  }, []);
+  };
 
-  const handleTouchMove = useCallback(
-    (e) => {
-      const currentY = e.touches[0].clientY;
-      const deltaY = currentY - startY.current;
-      const deltaX = Math.abs(e.touches[0].clientX - startY.current);
+  const handleTouchMove = (e) => {
+    const dy = e.touches[0].clientY - startY.current;
+    const dx = e.touches[0].clientX - startX.current;
+    if (Math.abs(dy) > Math.abs(dx) && dy > 120) {
+      setIsDraggingVertically(true);
+      closePhotoView();
+    }
+  };
 
-      // Only detect vertical drag if more vertical than horizontal
-      if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 20) {
-        setIsDraggingVertically(true);
-        // Close if dragged down more than 100px
-        if (deltaY > 100) {
-          closePhotoView();
-        }
-      }
-    },
-    [closePhotoView]
-  );
+  const handleTouchEnd = () => setIsDraggingVertically(false);
 
-  // ✅ KEYBOARD HANDLER
+  /* ---------------- Keyboard ---------------- */
   const handleKeyDown = useCallback(
     (e) => {
-      if (e.key === "Escape") {
-        closePhotoView();
-      } else if (e.key === "ArrowLeft" && viewedIndex > 0) {
+      if (viewedIndex === null) return;
+      if (e.key === "Escape") closePhotoView();
+      else if (e.key === "ArrowLeft" && viewedIndex > 0)
         setViewedIndex(viewedIndex - 1);
-      } else if (e.key === "ArrowRight" && viewedIndex < photos.length - 1) {
+      else if (e.key === "ArrowRight" && viewedIndex < photos.length - 1)
         setViewedIndex(viewedIndex + 1);
-      } else if (e.key === " ") {
+      else if (e.key === " ") {
         e.preventDefault();
         toggleSelectPhoto(photos[viewedIndex]);
       }
     },
-    [
-      viewedIndex,
-      photos.length,
-      setViewedIndex,
-      toggleSelectPhoto,
-      closePhotoView,
-    ]
+    [viewedIndex, photos, setViewedIndex, toggleSelectPhoto, closePhotoView]
   );
 
   useEffect(() => {
@@ -78,240 +66,157 @@ const PhotoViewer = ({
   }, [handleKeyDown]);
 
   if (viewedIndex === null) return null;
-
   const currentPhoto = photos[viewedIndex];
 
   return (
     <>
       <motion.div
+        className="fixed inset-0 bg-black/95 backdrop-blur-md z-[100] flex flex-col items-center justify-center p-4 md:p-8"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center z-50 p-2 sm:p-4"
         onClick={closePhotoView}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
         <div
-          className="relative flex flex-col items-center justify-center w-full max-w-7xl h-screen max-h-screen"
+          className="relative w-full max-w-7xl flex flex-col items-center h-full"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* ✅ CAROUSEL - XL+ ONLY */}
-          <div className="hidden xl:flex w-full max-w-6xl gap-6 items-center justify-center flex-1">
-            {/* PREV THUMBNAIL */}
-            {viewedIndex > 0 && (
-              <motion.div
-                className="shrink-0 cursor-pointer hover:scale-105 transition-all duration-300 max-h-[70vh]"
-                whileHover={{ scale: 1.05 }}
-                onClick={() => setViewedIndex(viewedIndex - 1)}
-              >
-                <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-2 border-white/50 rounded-2xl shadow-2xl p-3 hover:shadow-3xl max-h-full">
-                  <img
-                    src={photos[viewedIndex - 1].url}
-                    alt="Previous"
-                    className="w-72 h-64 max-h-full object-cover rounded-xl"
-                    draggable={false}
-                  />
-                </div>
-              </motion.div>
-            )}
-
-            {/* MAIN XL CAROUSEL */}
-            <Swiper
-              modules={[Navigation, Keyboard, FreeMode]}
-              navigation={false}
-              keyboard={{ enabled: true }}
-              freeMode={{ enabled: true, momentum: false }}
-              initialSlide={viewedIndex}
-              onSwiper={(swiper) => (swiperRef.current = swiper)}
-              onSlideChange={(swiper) => setViewedIndex(swiper.activeIndex)}
-              className="w-96 max-w-sm shrink-0 max-h-[70vh]"
-              breakpoints={{
-                1280: {
-                  slidesPerView: 1,
-                  spaceBetween: 20,
-                },
-              }}
-            >
-              {photos.map((photo, index) => (
-                <SwiperSlide key={photo.key}>
-                  {/* MAIN XL CAROUSEL */}
+          {/* ================= IMAGE AREA ================= */}
+          <div className="w-full flex-1 flex items-center justify-center">
+            {/* ---------- Desktop (Side-by-Side) ---------- */}
+            <div className="hidden xl:flex items-center justify-center gap-8 w-full">
+              {/* Previous Thumbnail */}
+              <div className="w-64 shrink-0 flex justify-end">
+                {viewedIndex > 0 && (
                   <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.3 }}
-                    className="relative bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl border-4 border-white/70 rounded-3xl shadow-3xl flex items-center justify-center overflow-hidden max-h-[70vh]" // ✅ removed `p-4`, added `overflow-hidden`
+                    onClick={() => setViewedIndex(viewedIndex - 1)}
+                    whileHover={{ scale: 1.05 }}
+                    className="cursor-pointer opacity-50 hover:opacity-100 transition-opacity"
                   >
-                    <img
-                      src={photo.url}
-                      alt={`Photo ${index + 1}`}
-                      className="w-full h-full object-contain rounded-2xl" // ✅ was `h-auto max-h-[65vh]`
-                      draggable={false}
-                      loading="eager"
-                    />
+                    <div className="bg-white/10 border-2 border-white/20 rounded-2xl overflow-hidden shadow-2xl">
+                      <img
+                        src={photos[viewedIndex - 1].url}
+                        className="w-48 h-40 object-cover"
+                      />
+                    </div>
                   </motion.div>
-                </SwiperSlide>
-              ))}
-            </Swiper>
+                )}
+              </div>
 
-            {/* NEXT THUMBNAIL */}
-            {viewedIndex < photos.length - 1 && (
-              <motion.div
-                className="shrink-0 cursor-pointer hover:scale-105 transition-all duration-300 max-h-[70vh]"
-                whileHover={{ scale: 1.05 }}
-                onClick={() => setViewedIndex(viewedIndex + 1)}
-              >
-                <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-2 border-white/50 rounded-2xl shadow-2xl p-3 hover:shadow-3xl max-h-full">
+              {/* MAIN IMAGE (Desktop) */}
+              <div className="flex-1 flex justify-center">
+                <div className="inline-flex bg-white dark:bg-gray-800 border-[6px] border-white/90 rounded-[2.5rem] shadow-3xl overflow-hidden transition-all duration-300">
                   <img
-                    src={photos[viewedIndex + 1].url}
-                    alt="Next"
-                    className="w-72 h-64 max-h-full object-cover rounded-xl"
+                    src={currentPhoto.url}
+                    className="max-h-[75vh] max-w-full w-auto object-contain block"
                     draggable={false}
                   />
                 </div>
-              </motion.div>
-            )}
+              </div>
+
+              {/* Next Thumbnail */}
+              <div className="w-64 shrink-0 flex justify-start">
+                {viewedIndex < photos.length - 1 && (
+                  <motion.div
+                    onClick={() => setViewedIndex(viewedIndex + 1)}
+                    whileHover={{ scale: 1.05 }}
+                    className="cursor-pointer opacity-50 hover:opacity-100 transition-opacity"
+                  >
+                    <div className="bg-white/10 border-2 border-white/20 rounded-2xl overflow-hidden shadow-2xl">
+                      <img
+                        src={photos[viewedIndex + 1].url}
+                        className="w-48 h-40 object-cover"
+                      />
+                    </div>
+                  </motion.div>
+                )}
+              </div>
+            </div>
+
+            {/* ---------- Mobile / Tablet (Swiper) ---------- */}
+            <div className="xl:hidden w-full flex items-center justify-center">
+              <Swiper
+                modules={[Keyboard, FreeMode]}
+                autoHeight={true}
+                initialSlide={viewedIndex}
+                onSwiper={(s) => (swiperRef.current = s)}
+                onSlideChange={(s) => setViewedIndex(s.activeIndex)}
+                allowTouchMove={!isDraggingVertically}
+                className="w-full"
+              >
+                {photos.map((photo) => (
+                  <SwiperSlide
+                    key={photo.key}
+                    className="flex justify-center items-center"
+                  >
+                    <div className="inline-flex bg-white dark:bg-gray-900 border-4 border-white/80 rounded-3xl shadow-2xl overflow-hidden">
+                      <img
+                        src={photo.url}
+                        className="items-center max-h-[65vh] md:max-h-[70vh] max-w-[90vw] w-auto object-contain block"
+                        draggable={false}
+                      />
+                    </div>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            </div>
           </div>
 
-          {/* ✅ MOBILE/TABLET VIEW */}
-          <div className="xl:hidden w-full -mb-12 flex flex-col items-center gap-4 flex-1 relative max-h-[85vh]">
-            {/* Mobile Navigation Buttons */}
-            {viewedIndex > 0 && (
-              <button
-                className="absolute top-1/2 -left-2 sm:-left-4 h-10 w-10 sm:h-12 sm:w-12 -translate-y-1/2 flex lg:hidden rounded-full bg-black/80 hover:bg-black text-white active:scale-95 hover:scale-110 transition-all duration-300 backdrop-blur-md shadow-xl items-center justify-center z-30 touch-manipulation"
-                aria-label="Previous image"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setViewedIndex(viewedIndex - 1);
-                }}
-              >
-                <span className="text-lg sm:text-xl">❮</span>
-              </button>
-            )}
-
-            {viewedIndex < photos.length - 1 && (
-              <button
-                className="absolute top-1/2 -right-2 sm:-right-4 h-10 w-10 sm:h-12 sm:w-12 -translate-y-1/2 flex lg:hidden rounded-full bg-black/80 hover:bg-black text-white active:scale-95 hover:scale-110 transition-all duration-300 backdrop-blur-md shadow-xl items-center justify-center z-30 touch-manipulation"
-                aria-label="Next image"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setViewedIndex(viewedIndex + 1);
-                }}
-              >
-                <span className="text-lg sm:text-xl">❯</span>
-              </button>
-            )}
-
-            {/* Mobile Main Image */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.2 }}
-              className="relative bg-white dark:bg-gray-800 border-2 sm:border-4 border-black dark:border-gray-700 
-             rounded-xl sm:rounded-2xl shadow-2xl flex items-center justify-center overflow-hidden 
-             flex-1 max-h-[75vh]" // ✅ removed paddings, added overflow-hidden
+          {/* ================= CONTROLS ================= */}
+          <div className="flex items-center justify-center gap-4 mt-8 w-full">
+            <button
+              onClick={() => viewedIndex > 0 && setViewedIndex(viewedIndex - 1)}
+              disabled={viewedIndex === 0}
+              className="h-12 w-12 bg-white/10 hover:bg-white/20 text-white rounded-2xl disabled:opacity-20 transition-all backdrop-blur-md border border-white/10"
             >
-              <img
-                src={currentPhoto.url}
-                alt={`Photo ${viewedIndex + 1} of ${photos.length}`}
-                className="w-full h-full object-contain rounded-lg sm:rounded-xl" // ✅ fills full card height
-                draggable={false}
-                loading="eager"
-              />
-            </motion.div>
-          </div>
+              ❮
+            </button>
 
-          {/* ✅ FIXED BOTTOM CONTROLS - Always visible */}
-          <div className="flex items-center gap-4 px-4 pb-4 z-40 pt-2">
-            {/* SELECT/DESLECT BUTTON */}
-            {currentPhoto && (
-              <motion.button
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                onClick={() => toggleSelectPhoto(currentPhoto)}
-                className={`px-4 py-2.5 sm:px-6 sm:py-3 md:px-7 md:py-3.5 rounded-xl font-semibold shadow-lg transition-all duration-200 
-                           text-sm sm:text-base md:text-lg z-40 touch-manipulation active:scale-95 flex-1 max-w-xs
-                           ${
-                             selectedPhotos.some(
-                               (p) => p.key === currentPhoto.key
-                             )
-                               ? "bg-red-500 hover:bg-red-600 active:bg-red-700 text-white shadow-red-500/25"
-                               : "bg-green-500 hover:bg-green-600 active:bg-green-700 text-white shadow-green-500/25"
-                           }`}
-              >
-                {selectedPhotos.some((p) => p.key === currentPhoto.key)
-                  ? "✓ Deselect"
-                  : "+ Select"}
-              </motion.button>
-            )}
+            <button
+              onClick={() => toggleSelectPhoto(currentPhoto)}
+              className={`px-8 py-3 rounded-2xl font-bold text-white shadow-lg transition-all active:scale-95 ${
+                selectedPhotos.some((p) => p.key === currentPhoto.key)
+                  ? "bg-red-500 hover:bg-red-600 ring-4 ring-red-500/20"
+                  : "bg-green-500 hover:bg-green-600 ring-4 ring-green-500/20"
+              }`}
+            >
+              {selectedPhotos.some((p) => p.key === currentPhoto.key)
+                ? "✕ Deselect"
+                : "+ Select"}
+            </button>
 
-            {/* CLOSE BUTTON */}
-            <motion.button
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+            <button
+              onClick={() =>
+                viewedIndex < photos.length - 1 &&
+                setViewedIndex(viewedIndex + 1)
+              }
+              disabled={viewedIndex === photos.length - 1}
+              className="h-12 w-12 bg-white/10 hover:bg-white/20 text-white rounded-2xl disabled:opacity-20 transition-all backdrop-blur-md border border-white/10"
+            >
+              ❯
+            </button>
+
+            <button
               onClick={closePhotoView}
-              className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 bg-gray-800/90 hover:bg-black active:bg-black/90 text-white 
-                         rounded-2xl text-xl sm:text-2xl md:text-3xl font-bold shadow-2xl transition-all duration-200 
-                         flex items-center justify-center backdrop-blur-md hover:scale-110 active:scale-95 touch-manipulation 
-                         border border-white/20 flex-shrink-0"
-              aria-label="Close"
+              className="h-12 w-12 bg-white/10 hover:bg-red-500 text-white rounded-2xl transition-all backdrop-blur-md border border-white/10"
             >
               ✕
-            </motion.button>
+            </button>
           </div>
         </div>
       </motion.div>
 
-      {/* ✅ ANIMATED KEYBOARD HINT */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8, y: 20 }}
-        animate={{
-          opacity: [0, 1, 0.8, 1, 1, 0],
-          scale: [0.8, 1.1, 0.95, 1.05, 1, 1],
-        }}
-        transition={{
-          opacity: {
-            duration: 8,
-            times: [0, 0.1, 0.2, 0.4, 0.9, 1],
-            repeat: 1,
-          },
-          scale: {
-            duration: 10,
-            times: [0, 0.15, 0.3, 0.6, 0.85, 1],
-            repeat: 1,
-          },
-          delay: 0.3,
-        }}
-        className="fixed top-4 left-4 bg-gradient-to-r from-black/90 to-gray-900/90 backdrop-blur-xl text-white px-6 py-3 rounded-2xl text-sm font-bold shadow-2xl border border-white/20 z-60 pointer-events-none hidden lg:flex"
-      >
-        <div className="flex items-center gap-4 text-center">
-          <span className="bg-white/20 px-3 py-1 rounded-lg backdrop-blur-sm border border-white/30 animate-pulse">
-            <kbd className="font-mono text-xs">ESC</kbd>
-            <br />
-            <span className="text-[10px]">Close</span>
-          </span>
-          <span className="bg-white/20 px-3 py-1 rounded-lg backdrop-blur-sm border border-white/30 animate-pulse">
-            <kbd className="font-mono text-xs">← →</kbd>
-            <br />
-            <span className="text-[10px]">Navigate</span>
-          </span>
-          <span className="bg-white/20 px-3 py-1 rounded-lg backdrop-blur-sm border border-white/30 animate-pulse">
-            <kbd className="font-mono text-xs">Space</kbd>
-            <br />
-            <span className="text-[10px]">Select</span>
-          </span>
-        </div>
-      </motion.div>
-
-      {/* SWIPE HINT - Mobile Only */}
+      {/* Swipe Hint */}
       {showSwipeHint && (
         <motion.div
-          animate={{ opacity: [1, 0.3, 1] }}
-          transition={{ duration: 2, repeat: 4, ease: "easeInOut" }}
-          className="fixed bottom-28 left-1/2 -translate-x-1/2 text-white/80 text-xs text-center z-50 pointer-events-none xl:hidden"
+          animate={{ opacity: [1, 0.4, 1] }}
+          transition={{ duration: 2, repeat: Infinity }}
+          className="fixed -bottom-18 left-1/2 -translate-x-1/2 text-white/60 text-[10px] uppercase tracking-widest text-center z-[110] xl:hidden pointer-events-none"
         >
-          <p>👇 Drag down to close</p>
-          <p className="text-[11px] mt-1">Swipe ←→ to navigate</p>
+          <p>Swipe to navigate • Pull down to close</p>
         </motion.div>
       )}
     </>
