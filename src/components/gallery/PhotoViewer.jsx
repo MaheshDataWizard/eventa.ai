@@ -70,6 +70,13 @@ const PhotoViewer = ({
 
   return (
     <>
+      <style>{`
+        .swiper-wrapper {
+          display: flex !important;
+          align-items: center !important;
+          height: 100% !important;
+        }
+      `}</style>
       <motion.div
         className="fixed inset-0 bg-black/95 backdrop-blur-md z-[100] flex flex-col items-center justify-center p-4 md:p-8"
         initial={{ opacity: 0 }}
@@ -81,7 +88,7 @@ const PhotoViewer = ({
         onTouchEnd={handleTouchEnd}
       >
         <div
-          className="relative w-full max-w-7xl flex flex-col items-center h-full"
+          className="relative w-full max-w-7xl flex flex-col items-center justify-center h-full"
           onClick={(e) => e.stopPropagation()}
         >
           {/* ================= IMAGE AREA ================= */}
@@ -107,7 +114,7 @@ const PhotoViewer = ({
               </div>
 
               {/* MAIN IMAGE (Desktop) */}
-              <div className="flex-1 flex justify-center">
+              <div className="flex-1 flex items-center justify-center">
                 <div className="inline-flex bg-white dark:bg-gray-800 border-[6px] border-white/90 rounded-[2.5rem] shadow-3xl overflow-hidden transition-all duration-300">
                   <img
                     src={currentPhoto.url}
@@ -137,20 +144,19 @@ const PhotoViewer = ({
             </div>
 
             {/* ---------- Mobile / Tablet (Swiper) ---------- */}
-            <div className="xl:hidden w-full flex items-center justify-center">
+            <div className="xl:hidden w-full h-full flex items-center justify-center">
               <Swiper
                 modules={[Keyboard, FreeMode]}
-                autoHeight={true}
                 initialSlide={viewedIndex}
                 onSwiper={(s) => (swiperRef.current = s)}
                 onSlideChange={(s) => setViewedIndex(s.activeIndex)}
                 allowTouchMove={!isDraggingVertically}
-                className="w-full"
+                className="w-full h-full"
               >
                 {photos.map((photo) => (
                   <SwiperSlide
                     key={photo.key}
-                    className="flex justify-center items-center"
+                    className="!flex !justify-center !items-center"
                   >
                     <div className="inline-flex bg-white dark:bg-gray-900 border-4 border-white/80 rounded-3xl shadow-2xl overflow-hidden">
                       <img
