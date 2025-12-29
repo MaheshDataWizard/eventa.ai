@@ -1,4 +1,3 @@
-// pages/dashboard/Dashboard.jsx
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useAppContext } from "../../context/AppContext";
@@ -7,9 +6,9 @@ import DashboardHeader from "./components/DashboardHeader";
 import DashboardTabs from "./components/DashboardTabs";
 import EventsSection from "./events/EventsSection";
 import PaymentsSection from "./payments/PaymentsSection";
-import PaymentSettings from "./settings/PaymentSettings";
+import PaymentSettings from "./payments/PaymentSettings";
 import CreateEventModal from "./events/CreateEventModal";
-import DashboardStorage from "./components/DashboardStorage";
+import EventSettings from "./events/EventSettings";
 const Dashboard = () => {
   const { user, setUser, navigate, backendUrl } = useAppContext();
   const [events, setEvents] = useState([]);
@@ -80,7 +79,7 @@ const Dashboard = () => {
 
       {activeTab === "settings" && <PaymentSettings />}
 
-      {activeTab === "storage" && <DashboardStorage events={events} />}
+      {activeTab === "event-settings" && <EventSettings events={events} />}
 
       {showCreateEvent && (
         <CreateEventModal onClose={() => setShowCreateEvent(false)} />

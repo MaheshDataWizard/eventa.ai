@@ -17,46 +17,13 @@ const EventCard = ({ event, onDelete }) => {
   const [showUpload, setShowUpload] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [isToggling, setIsToggling] = useState(false);
-
+  
   // Sync with props when event changes
   useEffect(() => {
     setLocalEvent(event);
   }, [event]);
 
   const shareUrl = `${window.location.origin}/event/${localEvent?.shareCode ?? ""}`;
-
-  // ✅ PERFECT: Toggle visibility (owner always sees event, others don't)
-  const handleToggleVisibility = async () => {
-    try {
-      // Instant optimistic update
-      const newIsPublic = !localEvent.isPublic;
-      setLocalEvent({ ...localEvent, isPublic: newIsPublic });
-
-      setIsToggling(true);
-      const eventId = localEvent._id || localEvent.id;
-
-      const response = await axios.patch(
-        `${backendUrl}/api/events/${eventId}/visibility`,
-        {},
-        { withCredentials: true }
-      );
-
-      if (response.data.success) {
-        toast.success(response.data.message);
-      } else {
-        // Rollback on backend failure
-        setLocalEvent(event);
-        toast.error("Failed to update. Reverted.");
-      }
-    } catch (error) {
-      // Rollback on error
-      setLocalEvent(event);
-      toast.error(error.response?.data?.message || "Failed to toggle visibility");
-    } finally {
-      setIsToggling(false);
-    }
-  };
 
   const handleDelete = async () => {
     if (!showDeleteConfirm) {
@@ -130,15 +97,6 @@ const EventCard = ({ event, onDelete }) => {
             {localEvent?.location ?? "-"}
           </p>
 
-          <p>
-            <span className="font-semibold">Invite Code:</span>{" "}
-            {localEvent?.shareCode ?? "-"}
-          </p>
-
-          <p>
-            <span className="font-semibold">Photos:</span>{" "}
-            {localEvent?.photosCount ?? 0}
-          </p>
 
           {/* ✅ Status Badge */}
           <p>
@@ -210,24 +168,6 @@ const EventCard = ({ event, onDelete }) => {
               className="py-3 px-2 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-xl font-semibold shadow-md hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 text-sm"
             >
               Share QR
-            </button>
-
-            {/* ✅ Toggle Visibility */}
-            <button
-              onClick={handleToggleVisibility}
-              disabled={isToggling}
-              className={`py-3 px-2 rounded-xl font-semibold shadow-md hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 text-xs disabled:opacity-50 disabled:cursor-not-allowed ${
-                localEvent?.isPublic
-                  ? "bg-orange-500 hover:bg-orange-600 text-white"
-                  : "bg-green-500 hover:bg-green-600 text-white"
-              }`}
-              title={`Make event ${localEvent?.isPublic ? "private (owner only)" : "public (anyone)"}`}
-            >
-              {isToggling
-                ? "..."
-                : localEvent?.isPublic
-                ? "Make Private"
-                : "Make Public"}
             </button>
 
             {/* Delete */}

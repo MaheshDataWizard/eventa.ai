@@ -17,10 +17,10 @@ const DashboardTabs = ({ activeTab, setActiveTab }) => {
           Events
         </button>
         <button 
-          className={`w-full py-3 px-4 rounded-xl font-semibold text-sm ${tabClass("storage")} block text-left`}
-          onClick={() => setActiveTab("storage")}
+          className={`w-full py-3 px-4 rounded-xl font-semibold text-sm ${tabClass("event-settings")} block text-left`}
+          onClick={() => setActiveTab("event-settings")}
         >
-          Storage
+          Event Settings
         </button>
         <button 
           className={`w-full py-3 px-4 rounded-xl font-semibold text-sm ${tabClass("payments")} block text-left`}
@@ -51,10 +51,10 @@ const DashboardTabs = ({ activeTab, setActiveTab }) => {
           Payments
         </button>
           <button 
-          className={`flex-1 py-3 px-4 md:px-6 rounded-xl font-semibold text-sm transition-all duration-300 ${tabClass("storage")}`}
-          onClick={() => setActiveTab("storage")}
+          className={`flex-1 py-3 px-4 md:px-6 rounded-xl font-semibold text-sm transition-all duration-300 ${tabClass("event-settings")}`}
+          onClick={() => setActiveTab("event-settings")}
         >
-          Storage
+          Event Settings
         </button>
         <button 
           className={`flex-1 py-3 px-4 md:px-6 rounded-xl font-semibold text-sm transition-all duration-300 ${tabClass("settings")}`}
