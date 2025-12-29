@@ -17,6 +17,12 @@ const DashboardTabs = ({ activeTab, setActiveTab }) => {
           Events
         </button>
         <button 
+          className={`w-full py-3 px-4 rounded-xl font-semibold text-sm ${tabClass("storage")} block text-left`}
+          onClick={() => setActiveTab("storage")}
+        >
+          Storage
+        </button>
+        <button 
           className={`w-full py-3 px-4 rounded-xl font-semibold text-sm ${tabClass("payments")} block text-left`}
           onClick={() => setActiveTab("payments")}
         >
@@ -31,7 +37,7 @@ const DashboardTabs = ({ activeTab, setActiveTab }) => {
       </div>
 
       {/* Desktop: Horizontal */}
-      <div className="hidden md:flex bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-1 shadow-xl border border-black/10 dark:border-white/10">
+      <div className="hidden md:flex gap-8 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-1 shadow-xl border border-black/10 dark:border-white/10">
         <button 
           className={`flex-1 py-3 px-4 md:px-6 rounded-xl font-semibold text-sm transition-all duration-300 ${tabClass("events")}`}
           onClick={() => setActiveTab("events")}
@@ -39,10 +45,16 @@ const DashboardTabs = ({ activeTab, setActiveTab }) => {
           Events
         </button>
         <button 
-          className={`flex-1 py-3 px-4 md:px-6 rounded-xl font-semibold text-sm transition-all duration-300 ${tabClass("payments")}`}
+          className={`flex-1 py-3 px-4 mx-30 md:px-6 rounded-xl font-semibold text-sm transition-all duration-300 ${tabClass("payments")}`}
           onClick={() => setActiveTab("payments")}
         >
           Payments
+        </button>
+          <button 
+          className={`flex-1 py-3 px-4 md:px-6 rounded-xl font-semibold text-sm transition-all duration-300 ${tabClass("storage")}`}
+          onClick={() => setActiveTab("storage")}
+        >
+          Storage
         </button>
         <button 
           className={`flex-1 py-3 px-4 md:px-6 rounded-xl font-semibold text-sm transition-all duration-300 ${tabClass("settings")}`}
