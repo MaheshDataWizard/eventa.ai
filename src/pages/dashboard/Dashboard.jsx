@@ -9,6 +9,7 @@ import EventsSection from "./events/EventsSection";
 import PaymentsSection from "./payments/PaymentsSection";
 import PaymentSettings from "./settings/PaymentSettings";
 import CreateEventModal from "./events/CreateEventModal";
+import DashboardStorage from "./components/DashboardStorage";
 const Dashboard = () => {
   const { user, setUser, navigate, backendUrl } = useAppContext();
   const [events, setEvents] = useState([]);
@@ -46,7 +47,11 @@ const Dashboard = () => {
 
   const logout = async () => {
     try {
-      await axios.post(`${backendUrl}/api/user/logout`, {}, { withCredentials: true });
+      await axios.post(
+        `${backendUrl}/api/user/logout`,
+        {},
+        { withCredentials: true }
+      );
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
@@ -74,6 +79,8 @@ const Dashboard = () => {
       {activeTab === "payments" && <PaymentsSection />}
 
       {activeTab === "settings" && <PaymentSettings />}
+
+      {activeTab === "storage" && <DashboardStorage events={events} />}
 
       {showCreateEvent && (
         <CreateEventModal onClose={() => setShowCreateEvent(false)} />

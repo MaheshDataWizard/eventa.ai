@@ -63,7 +63,7 @@ const PhotoCardWithPayment = ({ photo, selected, onToggleSelect, onView }) => {
              }`}
   title={selected ? "Deselect photo" : "Select photo"}
 >
-  <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${selected ? 'bg-white shadow-sm' : 'bg-gray-400 dark:bg-gray-500'}`} />
+  <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${selected ? 'bg-white shadow-sm' : 'bg-gray-400 dark:bg-gray-500'}`} />
   <span className="whitespace-nowrap font-medium">{selected ? "✓ Selected" : "Select"}</span>
 </button>
 
@@ -71,7 +71,7 @@ const PhotoCardWithPayment = ({ photo, selected, onToggleSelect, onView }) => {
 
       {/* ✅ YOUR EXACT INSTRUCTIONS STYLING */}
       {showInstructions && (
-        <div className="mt-3 p-3 bg-gradient-to-r from-red-50/80 to-orange-50/80 dark:from-red-900/30 dark:to-orange-900/30 border border-red-200/50 dark:border-red-800/50 rounded-xl backdrop-blur-sm text-center">
+        <div className="mt-3 p-3 bg-linear-to-r from-red-50/80 to-orange-50/80 dark:from-red-900/30 dark:to-orange-900/30 border border-red-200/50 dark:border-red-800/50 rounded-xl backdrop-blur-sm text-center">
           <p className="text-[11px] font-medium text-red-700 dark:text-red-300 leading-tight mb-1">
             💡 Select photos → Pay ₹10 each → Download instantly!
           </p>
