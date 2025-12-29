@@ -71,7 +71,7 @@ const GalleryHeader = ({
             <button
               disabled={isPaying || selectedPhotos.length === 0}
               onClick={handlePayment}
-              className="px-4 py-3 sm:px-6 sm:py-3 rounded-lg font-semibold bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 text-white shadow-lg active:scale-95 touch-manipulation text-sm sm:text-base"
+              className="px-4 py-3 sm:px-6 sm:py-3 rounded-lg font-semibold bg-linear-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 text-white shadow-lg active:scale-95 touch-manipulation text-sm sm:text-base"
             >
               {isPaying ? (
                 <span className="flex items-center justify-center gap-2">

@@ -20,7 +20,6 @@ const UploadPhotos = ({ eventId, eventName, onClose }) => {
   const RETRY_DELAY = 1000;
 
   useEffect(() => {
-    console.log("UploadPhotos mounted", { eventId, eventName });
     if (!eventId) {
       toast.error("Event ID missing");
       onClose?.();
@@ -30,7 +29,6 @@ const UploadPhotos = ({ eventId, eventName, onClose }) => {
   // Handle file selection
   const handleFileChange = (e) => {
     const selected = Array.from(e.target.files);
-    console.log("Selected files:", selected);
 
     if (!selected.length) return;
 
@@ -114,13 +112,11 @@ const UploadPhotos = ({ eventId, eventName, onClose }) => {
       const fileMap = new Map(files.map(f => [f.name, f]));
       const fileData = files.map(f => ({ name: f.name, size: f.size, type: f.type }));
 
-      console.log("Requesting signed URLs from backend...");
       const urlRes = await axios.post(`${backendUrl}/api/upload/generate-urls`, { eventId, files: fileData }, { withCredentials: true });
 
       if (!urlRes.data.success) throw new Error(urlRes.data.message);
 
       const { uploadUrls } = urlRes.data.data;
-      console.log("Received signed URLs:", uploadUrls.length);
 
       // Split into batches
       const batches = [];
