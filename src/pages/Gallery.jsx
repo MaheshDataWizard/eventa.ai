@@ -105,18 +105,18 @@ const Gallery = () => {
   /* ---------------- PRIVATE EVENT ERROR (PERFECT) ---------------- */
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center py-8 px-4 sm:px-6">
+      <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center py-8 px-4 sm:px-6">
         <div className="w-full max-w-sm">
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 dark:border-gray-700/50 p-6 sm:p-8 overflow-hidden relative"
           >
-            {/* Gradient Border */}
-            <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-indigo-500/10 -m-1" />
+            {/* linear Border */}
+            <div className="absolute inset-0 rounded-3xl bg-linear-to-r from-blue-500/10 via-purple-500/10 to-indigo-500/10 -m-1" />
             
             {/* Icon */}
-            <div className="relative z-10 w-16 h-16 mx-auto mb-5 bg-gradient-to-br from-orange-400 to-orange-500 rounded-2xl flex items-center justify-center shadow-xl">
+            <div className="relative z-10 w-16 h-16 mx-auto mb-5 bg-linear-to-br from-orange-400 to-orange-500 rounded-2xl flex items-center justify-center shadow-xl">
               <svg className="w-8 h-8 text-white drop-shadow-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
@@ -136,7 +136,7 @@ const Gallery = () => {
             <div className="relative z-10 space-y-3">
               <button
                 onClick={() => setShowLoginModal(true)}
-                className="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-2xl transform hover:-translate-y-1 active:scale-[0.98] transition-all duration-200 text-sm sm:text-base focus:ring-4 focus:ring-blue-500/50"
+                className="w-full py-3 px-4 bg-linear-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-2xl transform hover:-translate-y-1 active:scale-[0.98] transition-all duration-200 text-sm sm:text-base focus:ring-4 focus:ring-blue-500/50"
               >
                 🔐 Log In to View
               </button>

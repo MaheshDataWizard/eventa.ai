@@ -49,7 +49,7 @@ const DashboardHeader = ({ user, events, logout }) => {
               className="flex items-center gap-2 px-3 py-2 text-black dark:text-white rounded-xl font-medium shadow-md border-2 border-black dark:border-white hover:scale-105 hover:border-indigo-500 transition-all duration-300 min-w-0"
             >
               {/* Mobile: Avatar only | Desktop: Profile text */}
-              <span className="w-8 h-8 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+              <span className="w-8 h-8 bg-linear-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0">
                 {user?.name?.charAt(0)?.toUpperCase()}
               </span>
               <span className="hidden md:inline truncate max-w-[120px]">
@@ -58,7 +58,7 @@ const DashboardHeader = ({ user, events, logout }) => {
               <svg
                 className={`w-4 h-4 transition-transform ${
                   showMenu ? "rotate-180" : ""
-                } flex-shrink-0 ml-1`}
+                } shrink-0 ml-1`}
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"

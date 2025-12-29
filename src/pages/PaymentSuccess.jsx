@@ -95,7 +95,7 @@ const PaymentSuccess = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 py-12 px-6">
+    <div className="min-h-screen bg-linear-to-br from-green-50 to-blue-50 py-12 px-6">
       <div className="max-w-2xl mx-auto bg-white rounded-3xl shadow-2xl p-8 text-center">
         <div className="mb-8">
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">

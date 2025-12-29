@@ -78,7 +78,7 @@ const PhotoViewer = ({
         }
       `}</style>
       <motion.div
-        className="fixed inset-0 bg-black/95 backdrop-blur-md z-[100] flex flex-col items-center justify-center p-4 md:p-8"
+        className="fixed inset-0 bg-black/95 backdrop-blur-md z-100 flex flex-col items-center justify-center p-4 md:p-8"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -220,7 +220,7 @@ const PhotoViewer = ({
         <motion.div
           animate={{ opacity: [1, 0.4, 1] }}
           transition={{ duration: 2, repeat: Infinity }}
-          className="fixed -bottom-18 left-1/2 -translate-x-1/2 text-white/60 text-[10px] uppercase tracking-widest text-center z-[110] xl:hidden pointer-events-none"
+          className="fixed -bottom-18 left-1/2 -translate-x-1/2 text-white/60 text-[10px] uppercase tracking-widest text-center z-110 xl:hidden pointer-events-none"
         >
           <p>Swipe to navigate • Pull down to close</p>
         </motion.div>

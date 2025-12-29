@@ -207,7 +207,7 @@ const EventCard = ({ event, onDelete }) => {
             {/* Share QR */}
             <button
               onClick={() => setShowQRModal(true)}
-              className="py-3 px-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-xl font-semibold shadow-md hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 text-sm"
+              className="py-3 px-2 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-xl font-semibold shadow-md hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 text-sm"
             >
               Share QR
             </button>
@@ -216,7 +216,7 @@ const EventCard = ({ event, onDelete }) => {
             <button
               onClick={handleToggleVisibility}
               disabled={isToggling}
-              className={`py-3 px-2 rounded-xl font-semibold shadow-md hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 text-sm text-xs disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`py-3 px-2 rounded-xl font-semibold shadow-md hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 text-xs disabled:opacity-50 disabled:cursor-not-allowed ${
                 localEvent?.isPublic
                   ? "bg-orange-500 hover:bg-orange-600 text-white"
                   : "bg-green-500 hover:bg-green-600 text-white"
