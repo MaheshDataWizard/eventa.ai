@@ -117,7 +117,7 @@ const QRModal = ({ isOpen, onClose, shareUrl, eventName }) => {
                 Scan to visit event
               </p>
 
-              <div className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900/50 dark:to-gray-800/50 
+              <div className="bg-linear-to-r from-gray-50 to-gray-100 dark:from-gray-900/50 dark:to-gray-800/50 
                              px-4 py-3 rounded-xl border border-gray-200/50 dark:border-gray-700/50 backdrop-blur-sm">
                 <p className="text-sm font-mono text-gray-900 dark:text-gray-100 break-all">
                   {shareUrl}
@@ -134,7 +134,7 @@ const QRModal = ({ isOpen, onClose, shareUrl, eventName }) => {
                          transform hover:-translate-y-1 transition-all duration-200 active:scale-95
                          ${isCopied 
                            ? 'bg-green-500 hover:bg-green-600 from-green-500 to-green-600' 
-                           : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white'
+                           : 'bg-linear-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white'
                          }`}
             >
               {isCopied ? (
