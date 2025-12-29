@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { useAppContext } from "../context/AppContext";
+import { useAppContext } from "../../../context/AppContext";
 
 const PaymentSuccess = () => {
   const [searchParams] = useSearchParams();
@@ -71,6 +71,8 @@ const PaymentSuccess = () => {
 
     verifyPayment();
   }, [searchParams]);
+
+    
 
   const handleDownloadAll = () => {
     downloadUrls.forEach((file) => {

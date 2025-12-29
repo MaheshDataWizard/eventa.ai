@@ -1,4 +1,3 @@
-// utils/downloadFile.js (SIMPLE VERSION - for same-origin images)
 export const downloadFileFromUrl = (url, filename = "photo.jpg") => {
   fetch(url)
     .then(res => res.blob())
