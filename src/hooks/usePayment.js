@@ -10,6 +10,7 @@ export const usePayment = (selectedPhotos, shareCode, backendUrl) => {
   const [paymentStatus, setPaymentStatus] = useState(null);
   const navigate = useNavigate();
 
+  sessionStorage.setItem("paymentEventShareCode", shareCode);
   const totalAmount = selectedPhotos.length * PHOTO_PRICE;
 
   const handlePayment = async () => {
@@ -26,28 +27,16 @@ export const usePayment = (selectedPhotos, shareCode, backendUrl) => {
           photoKeys: selectedPhotos.map((p) => p.key),
           eventShareCode: shareCode,
           paymentMethod: selectedPaymentMethod,
-        },
-        { withCredentials: true }
+        }
       );
 
       if (data.success) {
-        let upiUrl;
-        if (selectedPaymentMethod === "phonepe") {
-          upiUrl = `phonepe://pay?pa=${data.payment.upiId}&pn=${
-            data.payment.photographerName
-          }&am=${totalAmount}&cu=INR&tn=Payment%20for%20${encodeURIComponent(
-            data.payment.eventName
-          )}%20photos`;
-        } else if (selectedPaymentMethod === "gpay") {
-          upiUrl = `tez://upi/pay?pa=${data.payment.upiId}&pn=${
-            data.payment.photographerName
-          }&am=${totalAmount}&cu=INR&tn=Payment%20for%20${encodeURIComponent(
-            data.payment.eventName
-          )}%20photos`;
-        }
+        sessionStorage.setItem(
+          "selectedPhotoKeys",
+          JSON.stringify(selectedPhotos.map((p) => p.key))
+        );
 
-        window.location.href = upiUrl;
-        pollPaymentStatus(data.payment.merchantTransactionId);
+        window.location.href = data.redirectUrl;
       }
     } catch (error) {
       setPaymentStatus("failed");
@@ -114,4 +103,3 @@ export const usePayment = (selectedPhotos, shareCode, backendUrl) => {
     handlePayment,
   };
 };
-
