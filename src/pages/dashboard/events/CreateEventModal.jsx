@@ -13,7 +13,6 @@ const CreateEventModal = ({ onClose }) => {
     eventName: "",
     eventDate: "",
     location: "",
-    upiId: "",
     isPublic: false,
   });
 
@@ -59,7 +58,6 @@ const CreateEventModal = ({ onClose }) => {
 
       toast.success("Event created successfully!");
       navigate("/dashboard");
-      window.location.reload();
     } catch (err) {
       const errorMessage = err.response?.data?.message || "Failed to create event";
       toast.error(errorMessage);
@@ -149,22 +147,6 @@ const CreateEventModal = ({ onClose }) => {
               name="location"
               value={formData.location}
               placeholder="Enter event location"
-              onChange={handleChange}
-              required
-              className={inputClasses}
-            />
-          </div>
-
-          {/* UPI ID */}
-          <div>
-            <label className="block text-gray-600 dark:text-gray-300 mb-1 font-medium">
-              UPI ID *
-            </label>
-            <input
-              type="text"
-              name="upiId"
-              value={formData.upiId}
-              placeholder="Enter your UPI ID (e.g., user@upi)"
               onChange={handleChange}
               required
               className={inputClasses}
