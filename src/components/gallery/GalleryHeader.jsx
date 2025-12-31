@@ -100,7 +100,7 @@ const GalleryHeader = ({
                 animate={{ opacity: 1 }}
                 className="text-xs sm:text-sm text-green-600 dark:text-green-400 text-center"
               >
-                Payment successful! Downloading photos...
+                 Payment successful! Downloading photos...
               </motion.p>
             )}
 
