@@ -30,7 +30,6 @@ export const usePayment = (selectedPhotos, shareCode, backendUrl) => {
         }
       );
 
-      console.log({...data})
       if (data.success) {
         sessionStorage.setItem(
           "selectedPhotoKeys",

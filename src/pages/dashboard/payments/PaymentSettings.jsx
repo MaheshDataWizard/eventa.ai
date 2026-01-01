@@ -36,19 +36,19 @@ const PaymentSettings = () => {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="max-w-md mx-auto bg-gradient-to-br from-white/90 via-white/70 to-blue-50/80 dark:from-gray-900/90 dark:via-gray-800/70 dark:to-blue-900/40 backdrop-blur-2xl rounded-2xl p-6 shadow-2xl border border-white/40 dark:border-blue-500/30"
+      className="max-w-md mx-auto bg-linear-to-br from-white/90 via-white/70 to-blue-50/80 dark:from-gray-900/90 dark:via-gray-800/70 dark:to-blue-900/40 backdrop-blur-2xl rounded-2xl p-6 shadow-2xl border border-white/40 dark:border-blue-500/30"
     >
       {/* Secure Vault Header */}
       <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/20 dark:border-blue-500/30">
         {/* <motion.div 
-          className="w-12 h-12 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg border-2 border-white/50"
+          className="w-12 h-12 bg-linear-to-r from-blue-500 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg border-2 border-white/50"
           animate={{ rotate: loading ? [0, 360] : 0 }}
           transition={{ duration: 2, repeat: loading ? Infinity : 0 }}
         >
           <span className="text-xl font-bold text-white drop-shadow-md">🔒</span>
         </motion.div> */}
         <div>
-          <h2 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 dark:from-blue-300 dark:to-emerald-300 bg-clip-text text-transparent">
+          <h2 className="text-xl font-bold bg-linear-to-r from-gray-900 to-gray-700 dark:from-blue-300 dark:to-emerald-300 bg-clip-text text-transparent">
             Secure Payouts
           </h2>
           <p className="text-xs text-blue-600 dark:text-blue-400 font-medium tracking-wide">PhonePe Integration</p>
@@ -105,7 +105,7 @@ const PaymentSettings = () => {
           disabled={loading}
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="w-full bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white font-bold py-3 px-6 rounded-xl shadow-xl hover:shadow-2xl border-0 text-sm uppercase tracking-wide flex items-center justify-center gap-2 transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full bg-linear-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white font-bold py-3 px-6 rounded-xl shadow-xl hover:shadow-2xl border-0 text-sm uppercase tracking-wide flex items-center justify-center gap-2 transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {loading ? (
             <>
