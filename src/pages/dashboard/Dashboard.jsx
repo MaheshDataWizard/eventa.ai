@@ -9,40 +9,24 @@ import PaymentsSection from "./payments/PaymentsSection";
 import PaymentSettings from "./payments/PaymentSettings";
 import CreateEventModal from "./events/CreateEventModal";
 import EventSettings from "./events/EventSettings";
+import FullPageLoader from "../../components/FullPageLoader";
+
 const Dashboard = () => {
-  const { user, setUser, navigate, backendUrl } = useAppContext();
-  const [events, setEvents] = useState([]);
+  const { user, loading: authLoading, setUser, navigate, backendUrl, events, setEvents,handleEventDelete } = useAppContext();
+
   const [activeTab, setActiveTab] = useState("events");
-  const [loading, setLoading] = useState(true);
+  const [eventsLoading, setEventsLoading] = useState(false);
   const [showCreateEvent, setShowCreateEvent] = useState(false);
 
-  const fetchEvents = async () => {
-    try {
-      setLoading(true);
-      const res = await axios.get(`${backendUrl}/api/events`, {
-        withCredentials: true,
-      });
-      if (res.data.success) {
-        setEvents(res.data.events);
-      }
-    } catch (err) {
-      console.error("Events fetch failed");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // 🔐 Auth still loading → block render
+  if (authLoading) {
+    return <FullPageLoader />;
+  }
 
-  useEffect(() => {
-    if (!user) return;
-    fetchEvents();
-  }, [user]);
-
-  const handleEventDelete = (deletedEventId) => {
-    // Remove the deleted event from the list
-    setEvents((prevEvents) =>
-      prevEvents.filter((event) => (event._id || event.id) !== deletedEventId)
-    );
-  };
+  // Safety guard (should rarely hit because of ProtectedRoute)
+  if (!user) {
+    return null;
+  }
 
   const logout = async () => {
     try {
@@ -54,11 +38,11 @@ const Dashboard = () => {
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
-      localStorage.removeItem("user");
       setUser(null);
-      navigate("/");
+      navigate("/", { replace: true });
     }
   };
+
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-black px-6 py-6">
@@ -69,7 +53,7 @@ const Dashboard = () => {
       {activeTab === "events" && (
         <EventsSection
           events={events}
-          loading={loading}
+          loading={eventsLoading}
           setShowCreateEvent={setShowCreateEvent}
           onEventDelete={handleEventDelete}
         />
@@ -79,7 +63,9 @@ const Dashboard = () => {
 
       {activeTab === "settings" && <PaymentSettings />}
 
-      {activeTab === "event-settings" && <EventSettings events={events} />}
+      {activeTab === "event-settings" && (
+        <EventSettings events={events} />
+      )}
 
       {showCreateEvent && (
         <CreateEventModal onClose={() => setShowCreateEvent(false)} />

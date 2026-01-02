@@ -23,7 +23,7 @@ const EventsSection = ({
     const matchesDate =
       !filterDate ||
       new Date(event.eventDate).toDateString() ===
-        new Date(filterDate).toDateString();
+      new Date(filterDate).toDateString();
 
     // Quick filter logic
     let matchesQuickFilter = true;
@@ -156,9 +156,15 @@ const EventsSection = ({
         <div className="flex justify-center py-20">
           <div className="animate-spin h-12 w-12 border-4 border-indigo-500 border-t-transparent rounded-full" />
         </div>
-      ) : filteredEvents.length === 0 ? (
+      ) : events.length === 0 ? (
+        // No events at all
         <div className="text-center py-20 text-gray-500">
-          No events match your filters
+          You don’t have any events yet.
+        </div>
+      ) : filteredEvents.length === 0 ? (
+        // Events exist but filters hide them
+        <div className="text-center py-20 text-gray-500">
+          No events match your selected filters.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -171,6 +177,7 @@ const EventsSection = ({
           ))}
         </div>
       )}
+
     </motion.div>
   );
 };
