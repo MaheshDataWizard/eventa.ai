@@ -1,18 +1,20 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, lazy, Suspense } from "react";
 import axios from "axios";
 import { useAppContext } from "../../context/AppContext";
 
 import DashboardHeader from "./components/DashboardHeader";
 import DashboardTabs from "./components/DashboardTabs";
-import EventsSection from "./events/EventsSection";
-import PaymentsSection from "./payments/PaymentsSection";
-import PaymentSettings from "./payments/PaymentSettings";
-import CreateEventModal from "./events/CreateEventModal";
-import EventSettings from "./events/EventSettings";
 import FullPageLoader from "../../components/FullPageLoader";
 
+/* Lazy sections */
+const EventsSection = lazy(() => import("./events/EventsSection"));
+const PaymentsSection = lazy(() => import("./payments/PaymentsSection"));
+const PaymentSettings = lazy(() => import("./payments/PaymentSettings"));
+const EventSettings = lazy(() => import("./events/EventSettings"));
+
+
 const Dashboard = () => {
-  const { user, loading: authLoading, setUser, navigate, backendUrl, events, setEvents,handleEventDelete } = useAppContext();
+  const { user, loading: authLoading, setUser, navigate, backendUrl, events, setEvents, handleEventDelete } = useAppContext();
 
   const [activeTab, setActiveTab] = useState("events");
   const [eventsLoading, setEventsLoading] = useState(false);
@@ -50,26 +52,24 @@ const Dashboard = () => {
 
       <DashboardTabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      {activeTab === "events" && (
-        <EventsSection
-          events={events}
-          loading={eventsLoading}
-          setShowCreateEvent={setShowCreateEvent}
-          onEventDelete={handleEventDelete}
-        />
-      )}
+      <Suspense fallback={<FullPageLoader />}>
+        {activeTab === "events" && (
+          <EventsSection
+            events={events}
+            loading={eventsLoading}
+            setShowCreateEvent={setShowCreateEvent}
+            onEventDelete={handleEventDelete}
+          />
+        )}
 
-      {activeTab === "payments" && <PaymentsSection />}
+        {activeTab === "payments" && <PaymentsSection />}
 
-      {activeTab === "settings" && <PaymentSettings />}
+        {activeTab === "settings" && <PaymentSettings />}
 
-      {activeTab === "event-settings" && (
-        <EventSettings events={events} />
-      )}
-
-      {showCreateEvent && (
-        <CreateEventModal onClose={() => setShowCreateEvent(false)} />
-      )}
+        {activeTab === "event-settings" && (
+          <EventSettings events={events} />
+        )}
+      </Suspense>
     </div>
   );
 };
