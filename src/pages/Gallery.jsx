@@ -14,6 +14,7 @@ import { useGalleryData } from "../hooks/useGalleryData.js";
 import { usePayment } from "../hooks/usePayment.js";
 import { usePhotoViewer } from "../hooks/usePhotoViewer.js";
 import { ITEMS_PER_PAGE } from "../constants/gallery.js";
+import FullPageLoader from "../components/FullPageLoader.jsx";
 
 const Gallery = () => {
   const { shareCode } = useParams();
@@ -26,14 +27,14 @@ const Gallery = () => {
 
   // ✅ PERFECT ROUTE DETECTION
   const isPrivateRoute = shareCode?.startsWith('private_') || false;
-  const { 
-    photos, 
-    eventInfo, 
-    loading, 
-    error, 
-    cacheStatus, 
+  const {
+    photos,
+    eventInfo,
+    loading,
+    error,
+    cacheStatus,
     preloadProgress,
-    routeType 
+    routeType
   } = useGalleryData(shareCode, backendUrl, isPrivateRoute);
 
   const {
@@ -91,14 +92,8 @@ const Gallery = () => {
   /* ---------------- LOADING ---------------- */
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center py-12 px-4">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-500 rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-lg text-gray-600 dark:text-gray-300">Loading photos...</p>
-          {cacheStatus === "fetching" && <p className="text-sm text-gray-500 mt-2">Fetching from server</p>}
-          {cacheStatus === "checking" && <p className="text-sm text-gray-500 mt-2">Checking cache...</p>}
-        </div>
-      </div>
+      // 
+      <FullPageLoader />
     );
   }
 
@@ -114,7 +109,7 @@ const Gallery = () => {
           >
             {/* linear Border */}
             <div className="absolute inset-0 rounded-3xl bg-linear-to-r from-blue-500/10 via-purple-500/10 to-indigo-500/10 -m-1" />
-            
+
             {/* Icon */}
             <div className="relative z-10 w-16 h-16 mx-auto mb-5 bg-linear-to-br from-orange-400 to-orange-500 rounded-2xl flex items-center justify-center shadow-xl">
               <svg className="w-8 h-8 text-white drop-shadow-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -140,7 +135,7 @@ const Gallery = () => {
               >
                 🔐 Log In to View
               </button>
-              
+
               <button
                 onClick={() => navigate(-1)}
                 className="w-full py-3 px-4 bg-white/60 dark:bg-gray-700/60 hover:bg-white dark:hover:bg-gray-600 border-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 font-semibold rounded-2xl shadow-md hover:shadow-xl transform hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 text-sm sm:text-base backdrop-blur-sm"
@@ -152,8 +147,8 @@ const Gallery = () => {
         </div>
 
         {/* Login Modal */}
-        <LoginModal 
-          isOpen={showLoginModal} 
+        <LoginModal
+          isOpen={showLoginModal}
           onClose={() => setShowLoginModal(false)}
           onSuccess={() => window.location.reload()}
         />
