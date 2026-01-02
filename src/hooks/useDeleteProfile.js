@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { api } from '../lib/api';
 
 export const useDeleteProfile = (logout) => {
   const [deleteStep, setDeleteStep] = useState('closed');
@@ -11,7 +12,7 @@ export const useDeleteProfile = (logout) => {
     setIsLoading(true);
   
     try {
-      await axios.post('/api/user/delete-otp', {}, {
+      await api.post('/api/user/delete-otp', {}, {
         withCredentials: true 
       });
       toast.success("✅ Delete OTP sent to your email");
