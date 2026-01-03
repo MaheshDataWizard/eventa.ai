@@ -6,7 +6,6 @@ import PhotoCardWithPayment from "../components/PhotoCardWithPayment.jsx";
 import Pagination from "../components/Pagination.jsx";
 import GalleryHeader from "../components/gallery/GalleryHeader.jsx";
 import PhotoViewer from "../components/gallery/PhotoViewer.jsx";
-import ThemeToggleBtn from "../components/ThemeToggleBtn.jsx";
 import Footer from "../components/Footer.jsx";
 import LoginModal from "../components/auth/LoginModal.jsx";
 import { useAppContext } from "../context/AppContext";
@@ -182,40 +181,36 @@ const Gallery = () => {
   /* ---------------- MAIN UI ---------------- */
   return (
     <div className="min-h-screen px-3 sm:px-6 py-6 bg-gray-50 dark:bg-gray-900 text-black dark:text-white relative">
-      {/* Theme Toggle */}
-      <div className="fixed top-4 right-4 z-40">
-        <ThemeToggleBtn />
+      <div className="hidden">
+        {/* Cache Status */}
+        {cacheStatus === "checking" && (
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 animate-pulse shadow-lg"
+          >
+            Checking cache...
+          </motion.div>
+        )}
+        {cacheStatus === "cached" && preloadProgress > 0 && preloadProgress < 100 && (
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 shadow-lg"
+          >
+            Caching images... {preloadProgress}%
+          </motion.div>
+        )}
+        {cacheStatus === "cached" && (preloadProgress === 0 || preloadProgress === 100) && (
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-green-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 shadow-lg"
+          >
+            {preloadProgress === 100 ? "All cached! ⚡" : "Cached! ⚡"}
+          </motion.div>
+        )}
       </div>
-
-      {/* Cache Status */}
-      {cacheStatus === "checking" && (
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 animate-pulse shadow-lg"
-        >
-          Checking cache...
-        </motion.div>
-      )}
-      {cacheStatus === "cached" && preloadProgress > 0 && preloadProgress < 100 && (
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 shadow-lg"
-        >
-          Caching images... {preloadProgress}%
-        </motion.div>
-      )}
-      {cacheStatus === "cached" && (preloadProgress === 0 || preloadProgress === 100) && (
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-green-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 shadow-lg"
-        >
-          {preloadProgress === 100 ? "All cached! ⚡" : "Cached! ⚡"}
-        </motion.div>
-      )}
-
       <GalleryHeader
         eventInfo={eventInfo}
         selectedPhotos={selectedPhotos}

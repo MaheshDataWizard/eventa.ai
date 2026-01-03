@@ -74,7 +74,7 @@ const PaymentsSection = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="max-w-6xl mx-auto bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-3xl p-12 shadow-2xl border border-white/20 dark:border-gray-700/50"
+        className="max-w-6xl mx-auto mb-8 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-3xl p-12 shadow-2xl border border-white/20 dark:border-gray-700/50"
       >
         <div className="flex items-center justify-center">
           <div className="w-10 h-10 border-4 border-blue-400/50 border-t-blue-400 rounded-full animate-spin"></div>
@@ -107,7 +107,7 @@ const PaymentsSection = () => {
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="max-w-6xl mx-auto bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-3xl p-6 lg:p-10 shadow-2xl border border-white/20 dark:border-gray-700/50"
+      className="max-w-6xl mx-auto mb-8 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-3xl p-6 lg:p-10 shadow-2xl border border-white/20 dark:border-gray-700/50"
     >
       {/* Header */}
       <div className="mb-8">
