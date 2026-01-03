@@ -24,7 +24,7 @@ const PhotoCardWithPayment = ({ photo, selected, onToggleSelect, onView }) => {
   return (
     <>
       <div
-        className={`relative border rounded-lg overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-2xl hover:scale-[1.03] active:scale-[1.01] 
+        className={`mb-8 relative border rounded-lg overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-2xl hover:scale-[1.03] active:scale-[1.01] 
                     ${selected 
                       ? "ring-4 ring-primary/50 bg-primary/5 shadow-2xl border-primary/30" 
                       : "hover:border-primary/40 hover:border-2 hover:shadow-primary/10"

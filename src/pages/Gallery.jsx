@@ -6,7 +6,6 @@ import PhotoCardWithPayment from "../components/PhotoCardWithPayment.jsx";
 import Pagination from "../components/Pagination.jsx";
 import GalleryHeader from "../components/gallery/GalleryHeader.jsx";
 import PhotoViewer from "../components/gallery/PhotoViewer.jsx";
-import ThemeToggleBtn from "../components/ThemeToggleBtn.jsx";
 import Footer from "../components/Footer.jsx";
 import LoginModal from "../components/auth/LoginModal.jsx";
 import { useAppContext } from "../context/AppContext";
@@ -14,11 +13,12 @@ import { useGalleryData } from "../hooks/useGalleryData.js";
 import { usePayment } from "../hooks/usePayment.js";
 import { usePhotoViewer } from "../hooks/usePhotoViewer.js";
 import { ITEMS_PER_PAGE } from "../constants/gallery.js";
+import FullPageLoader from "../components/FullPageLoader.jsx";
 
 const Gallery = () => {
   const { shareCode } = useParams();
   const navigate = useNavigate();
-  const { backendUrl } = useAppContext();
+  const { backendUrl, user } = useAppContext();
 
   const [selectedPhotos, setSelectedPhotos] = useState([]);
   const [page, setPage] = useState(1);
@@ -26,14 +26,14 @@ const Gallery = () => {
 
   // ✅ PERFECT ROUTE DETECTION
   const isPrivateRoute = shareCode?.startsWith('private_') || false;
-  const { 
-    photos, 
-    eventInfo, 
-    loading, 
-    error, 
-    cacheStatus, 
+  const {
+    photos,
+    eventInfo,
+    loading,
+    error,
+    cacheStatus,
     preloadProgress,
-    routeType 
+    routeType
   } = useGalleryData(shareCode, backendUrl, isPrivateRoute);
 
   const {
@@ -91,14 +91,8 @@ const Gallery = () => {
   /* ---------------- LOADING ---------------- */
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center py-12 px-4">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-500 rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-lg text-gray-600 dark:text-gray-300">Loading photos...</p>
-          {cacheStatus === "fetching" && <p className="text-sm text-gray-500 mt-2">Fetching from server</p>}
-          {cacheStatus === "checking" && <p className="text-sm text-gray-500 mt-2">Checking cache...</p>}
-        </div>
-      </div>
+      // 
+      <FullPageLoader />
     );
   }
 
@@ -114,7 +108,7 @@ const Gallery = () => {
           >
             {/* linear Border */}
             <div className="absolute inset-0 rounded-3xl bg-linear-to-r from-blue-500/10 via-purple-500/10 to-indigo-500/10 -m-1" />
-            
+
             {/* Icon */}
             <div className="relative z-10 w-16 h-16 mx-auto mb-5 bg-linear-to-br from-orange-400 to-orange-500 rounded-2xl flex items-center justify-center shadow-xl">
               <svg className="w-8 h-8 text-white drop-shadow-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -140,7 +134,7 @@ const Gallery = () => {
               >
                 🔐 Log In to View
               </button>
-              
+
               <button
                 onClick={() => navigate(-1)}
                 className="w-full py-3 px-4 bg-white/60 dark:bg-gray-700/60 hover:bg-white dark:hover:bg-gray-600 border-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 font-semibold rounded-2xl shadow-md hover:shadow-xl transform hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 text-sm sm:text-base backdrop-blur-sm"
@@ -152,8 +146,8 @@ const Gallery = () => {
         </div>
 
         {/* Login Modal */}
-        <LoginModal 
-          isOpen={showLoginModal} 
+        <LoginModal
+          isOpen={showLoginModal}
           onClose={() => setShowLoginModal(false)}
           onSuccess={() => window.location.reload()}
         />
@@ -187,40 +181,36 @@ const Gallery = () => {
   /* ---------------- MAIN UI ---------------- */
   return (
     <div className="min-h-screen px-3 sm:px-6 py-6 bg-gray-50 dark:bg-gray-900 text-black dark:text-white relative">
-      {/* Theme Toggle */}
-      <div className="fixed top-4 right-4 z-40">
-        <ThemeToggleBtn />
+      <div className="hidden">
+        {/* Cache Status */}
+        {cacheStatus === "checking" && (
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 animate-pulse shadow-lg"
+          >
+            Checking cache...
+          </motion.div>
+        )}
+        {cacheStatus === "cached" && preloadProgress > 0 && preloadProgress < 100 && (
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 shadow-lg"
+          >
+            Caching images... {preloadProgress}%
+          </motion.div>
+        )}
+        {cacheStatus === "cached" && (preloadProgress === 0 || preloadProgress === 100) && (
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-green-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 shadow-lg"
+          >
+            {preloadProgress === 100 ? "All cached! ⚡" : "Cached! ⚡"}
+          </motion.div>
+        )}
       </div>
-
-      {/* Cache Status */}
-      {cacheStatus === "checking" && (
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 animate-pulse shadow-lg"
-        >
-          Checking cache...
-        </motion.div>
-      )}
-      {cacheStatus === "cached" && preloadProgress > 0 && preloadProgress < 100 && (
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 shadow-lg"
-        >
-          Caching images... {preloadProgress}%
-        </motion.div>
-      )}
-      {cacheStatus === "cached" && (preloadProgress === 0 || preloadProgress === 100) && (
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="fixed top-20 right-2 sm:top-24 sm:right-4 bg-green-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm z-50 shadow-lg"
-        >
-          {preloadProgress === 100 ? "All cached! ⚡" : "Cached! ⚡"}
-        </motion.div>
-      )}
-
       <GalleryHeader
         eventInfo={eventInfo}
         selectedPhotos={selectedPhotos}
@@ -230,6 +220,7 @@ const Gallery = () => {
         isPaying={isPaying}
         paymentStatus={paymentStatus}
         handlePayment={handlePayment}
+        user={user}
       />
 
       {/* Gallery Grid */}

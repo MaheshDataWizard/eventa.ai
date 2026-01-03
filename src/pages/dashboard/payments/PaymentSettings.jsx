@@ -217,7 +217,7 @@ const PaymentSettings = () => {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="max-w-md mx-auto bg-linear-to-br from-white/90 via-white/70 to-slate-50/80 dark:from-gray-900/90 dark:via-gray-800/70 dark:to-slate-900/40 backdrop-blur-2xl rounded-2xl p-6 shadow-2xl border border-white/40 dark:border-slate-500/30"
+        className="max-w-md mx-auto mb-8 bg-linear-to-br from-white/90 via-white/70 to-slate-50/80 dark:from-gray-900/90 dark:via-gray-800/70 dark:to-slate-900/40 backdrop-blur-2xl rounded-2xl p-6 shadow-2xl border border-white/40 dark:border-slate-500/30"
       >
         {/* Header */}
         <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/20 dark:border-slate-500/30">

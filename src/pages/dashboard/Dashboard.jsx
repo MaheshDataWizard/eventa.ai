@@ -1,48 +1,34 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, lazy, Suspense } from "react";
 import axios from "axios";
 import { useAppContext } from "../../context/AppContext";
 
 import DashboardHeader from "./components/DashboardHeader";
 import DashboardTabs from "./components/DashboardTabs";
-import EventsSection from "./events/EventsSection";
-import PaymentsSection from "./payments/PaymentsSection";
-import PaymentSettings from "./payments/PaymentSettings";
-import CreateEventModal from "./events/CreateEventModal";
-import EventSettings from "./events/EventSettings";
+import FullPageLoader from "../../components/FullPageLoader";
+import Footer from "../../components/Footer"; // Your existing Footer component
+
+/* Lazy sections */
+const EventsSection = lazy(() => import("./events/EventsSection"));
+const PaymentsSection = lazy(() => import("./payments/PaymentsSection"));
+const PaymentSettings = lazy(() => import("./payments/PaymentSettings"));
+const EventSettings = lazy(() => import("./events/EventSettings"));
+
 const Dashboard = () => {
-  const { user, setUser, navigate, backendUrl } = useAppContext();
-  const [events, setEvents] = useState([]);
+  const { user, loading: authLoading, setUser, navigate, backendUrl, events, setEvents, handleEventDelete } = useAppContext();
+
   const [activeTab, setActiveTab] = useState("events");
-  const [loading, setLoading] = useState(true);
+  const [eventsLoading, setEventsLoading] = useState(false);
   const [showCreateEvent, setShowCreateEvent] = useState(false);
 
-  const fetchEvents = async () => {
-    try {
-      setLoading(true);
-      const res = await axios.get(`${backendUrl}/api/events`, {
-        withCredentials: true,
-      });
-      if (res.data.success) {
-        setEvents(res.data.events);
-      }
-    } catch (err) {
-      console.error("Events fetch failed");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // 🔐 Auth still loading → block render
+  if (authLoading) {
+    return <FullPageLoader />;
+  }
 
-  useEffect(() => {
-    if (!user) return;
-    fetchEvents();
-  }, [user]);
-
-  const handleEventDelete = (deletedEventId) => {
-    // Remove the deleted event from the list
-    setEvents((prevEvents) =>
-      prevEvents.filter((event) => (event._id || event.id) !== deletedEventId)
-    );
-  };
+  // Safety guard (should rarely hit because of ProtectedRoute)
+  if (!user) {
+    return null;
+  }
 
   const logout = async () => {
     try {
@@ -54,36 +40,57 @@ const Dashboard = () => {
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
-      localStorage.removeItem("user");
       setUser(null);
-      navigate("/");
+      navigate("/", { replace: true });
     }
   };
 
+  // Photographer info using user data
+  const photographerInfo = {
+    name: user?.name || "Eventa.ai Photography",
+    email: user?.email || "contact@eventa.ai",
+    phone: user?.phone || "+91 9876543210",
+    socialMedia: {
+      facebook: "https://facebook.com",
+      instagram: "https://instagram.com",
+      linkedin: "https://linkedin.com",
+      twitter: "https://twitter.com",
+    },
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-black px-6 py-6">
-      <DashboardHeader user={user} logout={logout} events={events} />
+    <div className="min-h-screen bg-gray-50 dark:bg-black px-6 py-6 flex flex-col">
+      <div className="flex-1">
+        <DashboardHeader user={user} logout={logout} events={events} />
 
-      <DashboardTabs activeTab={activeTab} setActiveTab={setActiveTab} />
+        <DashboardTabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      {activeTab === "events" && (
-        <EventsSection
-          events={events}
-          loading={loading}
-          setShowCreateEvent={setShowCreateEvent}
-          onEventDelete={handleEventDelete}
-        />
-      )}
+        <Suspense fallback={<FullPageLoader />}>
+          {activeTab === "events" && (
+            <EventsSection
+              events={events}
+              loading={eventsLoading}
+              setShowCreateEvent={setShowCreateEvent}
+              onEventDelete={handleEventDelete}
+            />
+          )}
 
-      {activeTab === "payments" && <PaymentsSection />}
+          {activeTab === "payments" && <PaymentsSection />}
 
-      {activeTab === "settings" && <PaymentSettings />}
+          {activeTab === "settings" && <PaymentSettings />}
 
-      {activeTab === "event-settings" && <EventSettings events={events} />}
+          {activeTab === "event-settings" && (
+            <EventSettings events={events} />
+          )}
+        </Suspense>
+      </div>
 
-      {showCreateEvent && (
-        <CreateEventModal onClose={() => setShowCreateEvent(false)} />
-      )}
+      {/* Your existing Footer component - Dashboard optimized */}
+      <Footer 
+        theme="dark" // or whatever theme prop your Footer expects
+        photographerInfo={photographerInfo}
+        className="!pt-8 !pb-6 !px-0 sm:!px-0" // Tailwind utility classes to adjust spacing
+      />
     </div>
   );
 };
