@@ -6,6 +6,7 @@ import DashboardHeader from "./components/DashboardHeader";
 import DashboardTabs from "./components/DashboardTabs";
 import FullPageLoader from "../../components/FullPageLoader";
 import Footer from "../../components/Footer"; // Your existing Footer component
+import CreateEventModal from "./events/CreateEventModal";
 
 /* Lazy sections */
 const EventsSection = lazy(() => import("./events/EventsSection"));
@@ -14,10 +15,10 @@ const PaymentSettings = lazy(() => import("./payments/PaymentSettings"));
 const EventSettings = lazy(() => import("./events/EventSettings"));
 
 const Dashboard = () => {
-  const { user, loading: authLoading, setUser, navigate, backendUrl, events, setEvents, handleEventDelete } = useAppContext();
+  const { user, loading: authLoading, setUser, navigate, backendUrl, events, setEvents, handleEventDelete, eventsLoading } = useAppContext();
 
   const [activeTab, setActiveTab] = useState("events");
-  const [eventsLoading, setEventsLoading] = useState(false);
+  // const [eventsLoading, setEventsLoading] = useState(false);
   const [showCreateEvent, setShowCreateEvent] = useState(false);
 
   // 🔐 Auth still loading → block render
@@ -85,8 +86,13 @@ const Dashboard = () => {
         </Suspense>
       </div>
 
+      {/* ✅ actually render the modal */}
+      {showCreateEvent && (
+        <CreateEventModal onClose={() => setShowCreateEvent(false)} />
+      )}
+  
       {/* Your existing Footer component - Dashboard optimized */}
-      <Footer 
+      <Footer
         theme="dark" // or whatever theme prop your Footer expects
         photographerInfo={photographerInfo}
         className="!pt-8 !pb-6 !px-0 sm:!px-0" // Tailwind utility classes to adjust spacing
