@@ -18,7 +18,7 @@ import { ITEMS_PER_PAGE } from "../constants/gallery.js";
 const Gallery = () => {
   const { shareCode } = useParams();
   const navigate = useNavigate();
-  const { backendUrl } = useAppContext();
+  const { backendUrl, user } = useAppContext();
 
   const [selectedPhotos, setSelectedPhotos] = useState([]);
   const [page, setPage] = useState(1);
@@ -230,6 +230,7 @@ const Gallery = () => {
         isPaying={isPaying}
         paymentStatus={paymentStatus}
         handlePayment={handlePayment}
+        user={user}
       />
 
       {/* Gallery Grid */}
