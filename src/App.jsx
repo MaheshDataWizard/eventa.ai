@@ -5,16 +5,10 @@ import Dashboard from "./pages/dashboard/Dashboard";
 import Gallery from "./pages/Gallery";
 import PaymentSuccess from "./pages/dashboard/payments/PaymentSuccess";
 import { useAppContext } from "./context/AppContext";
-import FullPageLoader from "./components/FullPageLoader";
 
 const ProtectedRoute = ({ children }) => {
-  const { user, loading } = useAppContext();
-
-  if (loading) {
-    return <FullPageLoader />
-  };
-
-  return user ? children : <Navigate to="/" replace />;
+  const { user } = useAppContext();
+  return user ? children : <Navigate to="/" />;
 };
 
 const App = () => {
@@ -22,17 +16,22 @@ const App = () => {
     <div>
       <Toaster
         position="top-center"
-        containerStyle={{ top: "2rem" }}
-        toastOptions={{ duration: 3000 }}
+        containerStyle={{
+          top: "2rem",
+        }}
+        toastOptions={{
+          duration: 3000,
+        }}
       />
-
       <Routes>
         <Route path="/" element={<Home />} />
+       
+        {/* Login route redirects to home with modal - keeping for backward compatibility */}
         <Route path="/event/:shareCode" element={<Gallery />} />
         <Route path="/private/:shareCode" element={<Gallery />} />
         <Route path="/payment-success" element={<PaymentSuccess />} />
 
-        {/* Protected */}
+        {/* ✅ Photographer Protected Routes */}
         <Route
           path="/dashboard"
           element={

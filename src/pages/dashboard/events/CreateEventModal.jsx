@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { motion } from "motion/react";
+import axios from "axios";
+import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useAppContext } from "../../../context/AppContext";
 
 const CreateEventModal = ({ onClose }) => {
   const navigate = useNavigate();
-  const { createEvent, eventsLoading } = useAppContext();
+  const { backendUrl } = useAppContext();
 
   const [formData, setFormData] = useState({
     eventName: "",
@@ -13,6 +15,8 @@ const CreateEventModal = ({ onClose }) => {
     location: "",
     isPublic: false,
   });
+
+  const [loading, setLoading] = useState(false);
 
   // Unified input styles
   const inputClasses = `
@@ -36,13 +40,30 @@ const CreateEventModal = ({ onClose }) => {
     });
   };
 
-  // ✅ Pure global submit - 5 lines!
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const success = await createEvent(formData);
-    if (success) {
+    setLoading(true);
+
+    try {
+      await axios.post(
+        `${backendUrl}/api/events`,
+        {
+          ...formData,
+          eventDate: formData.eventDate
+            ? new Date(formData.eventDate).toISOString()
+            : null,
+        },
+        { withCredentials: true }
+      );
+
+      toast.success("Event created successfully!");
       navigate("/dashboard");
-      onClose();
+    } catch (err) {
+      const errorMessage = err.response?.data?.message || "Failed to create event";
+      toast.error(errorMessage);
+      console.error("Create event error:", err);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -150,7 +171,7 @@ const CreateEventModal = ({ onClose }) => {
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2">
             <button
               type="submit"
-              disabled={eventsLoading}
+              disabled={loading}
               className="
                 flex-1 py-2.5 sm:py-3 px-4 rounded-xl font-semibold shadow-lg 
                 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 
@@ -158,7 +179,7 @@ const CreateEventModal = ({ onClose }) => {
                 disabled:opacity-50 disabled:cursor-not-allowed
               "
             >
-              {eventsLoading ? "Creating..." : "Create Event"}
+              {loading ? "Creating..." : "Create Event"}
             </button>
             <button
               type="button"
