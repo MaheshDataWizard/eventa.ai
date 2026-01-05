@@ -116,7 +116,7 @@ const EventsSection = ({
           </div>
 
           {/* Quick Filter */}
-          <div className="hidden lg:block">
+          <div className="">
             <label className="block text-xs font-semibold uppercase text-gray-700 dark:text-white mb-2">
               Quick Filter
             </label>

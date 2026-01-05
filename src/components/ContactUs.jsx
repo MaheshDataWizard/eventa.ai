@@ -14,7 +14,7 @@ const ContactUs = () => {
       viewport={{ once: true }}
       transition={{ staggerChildren: 0.2 }}
       id="contact-us"
-      className="flex flex-col items-center gap-7 px-4 sm:px-12 lg:px-24 xl:px-40 pt-30 text-gray-700 dark:text-white"
+      className="flex flex-col items-center gap-7 px-4 sm:px-12 lg:px-24 xl:px-40 text-gray-700 dark:text-white"
     >
       <Title
         title="Reach out to us"

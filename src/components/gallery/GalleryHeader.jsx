@@ -12,7 +12,7 @@ const GalleryHeader = ({
   handlePayment,
   user
 }) => {
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
 
   if (!eventInfo) return null;
 
@@ -34,11 +34,10 @@ const GalleryHeader = ({
             <span>🖼️ {eventInfo.photosCount} photos</span>
             {/* ✅ Public Status Badge */}
             {eventInfo.isPublic !== undefined && (
-              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                eventInfo.isPublic
-                  ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-200'
-                  : 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-200'
-              }`}>
+              <span className={`px-2 py-1 rounded-full text-xs font-medium ${eventInfo.isPublic
+                ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-200'
+                : 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-200'
+                }`}>
                 {eventInfo.isPublic ? 'Public' : 'Private (Owner)'}
               </span>
             )}
@@ -46,7 +45,7 @@ const GalleryHeader = ({
         </div>
 
         {/* DASHBOARD BUTTON - Only for logged-in users */}
-        { user && (
+        {user && (
           <motion.button
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -59,80 +58,98 @@ const GalleryHeader = ({
           </motion.button>
         )}
 
-        {/* CART + PAYMENT - UNCHANGED */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="w-full lg:w-auto flex flex-col sm:flex-row gap-3 sm:gap-4 bg-white dark:bg-gray-800/50 backdrop-blur-md rounded-xl p-3 sm:p-4 border border-gray-200 dark:border-gray-700 shadow-md"
-        >
-          <div className="text-center sm:text-left shrink-0">
-            <p className="text-xs sm:text-sm opacity-70 dark:opacity-80">
-              Selected
-            </p>
-            <p className="text-lg sm:text-xl font-bold">
-              {selectedPhotos.length} · ₹{totalAmount}
-            </p>
-          </div>
+        {!user && (
 
-          <div className="flex flex-col gap-2 sm:gap-3 min-w-0 flex-1">
-            <select
-              value={selectedPaymentMethod}
-              onChange={(e) => setSelectedPaymentMethod(e.target.value)}
-              className="px-3 py-2.5 sm:px-4 sm:py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base cursor-pointer touch-manipulation"
-            >
-              <option value="phonepe">PhonePe</option>
-              <option value="gpay">Google Pay</option>
-            </select>
-
-            <button
-              disabled={isPaying || selectedPhotos.length === 0}
-              onClick={handlePayment}
-              className="px-4 py-3 sm:px-6 sm:py-3 rounded-lg font-semibold bg-linear-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 text-white shadow-lg active:scale-95 touch-manipulation text-sm sm:text-base"
-            >
-              {isPaying ? (
-                <span className="flex items-center justify-center gap-2">
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                  Processing...
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="w-full lg:w-auto flex items-stretch gap-2 lg:gap-3 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl p-3 lg:p-4 shadow-xl border border-gray-200/50 dark:border-gray-700/50"
+          >
+            {/* ✅ Compact Selection - Smaller text */}
+            <div className="flex flex-col justify-center items-center lg:items-start gap-1 flex-shrink-0 px-3 lg:px-4 min-w-[90px]">
+              <p className="text-xs opacity-80 font-medium uppercase tracking-wide">
+                Selected
+              </p>
+              <div className="flex items-baseline gap-1">
+                <span className="text-xl lg:text-2xl font-black text-primary">
+                  {selectedPhotos.length}
                 </span>
-              ) : (
-                `Pay ₹${totalAmount} via ${
-                  selectedPaymentMethod === "phonepe" ? "PhonePe" : "GPay"
-                }`
-              )}
-            </button>
+                <span className="text-sm lg:text-base font-bold text-gray-900 dark:text-white">
+                  ₹{totalAmount}
+                </span>
+              </div>
+            </div>
 
-            {paymentStatus === "pending" && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-xs sm:text-sm text-yellow-600 dark:text-yellow-400 text-center"
-              >
-                Complete payment in your UPI app...
-              </motion.p>
-            )}
+            {/* ✅ Horizontal Payment Controls */}
+            <div className="flex items-stretch gap-2 flex-1 min-w-0">
+              {/* Payment Method - Compact dropdown */}
+              <div className="flex-1 min-w-[120px]">
+                <select
+                  value={selectedPaymentMethod}
+                  onChange={(e) => setSelectedPaymentMethod(e.target.value)}
+                  className="w-full h-full px-3 lg:px-4 py-2 rounded-xl border border-gray-200/70 dark:border-gray-600/70 bg-white/90 dark:bg-gray-700/70 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary/40 focus:border-primary text-xs lg:text-sm font-semibold cursor-pointer transition-all duration-200 shadow-sm hover:shadow-md"
+                >
+                  <option value="phonepe">📱 PhonePe</option>
+                  <option value="gpay">💳 GPay</option>
+                  <option value="paytm">💰 Paytm</option>
+                </select>
+              </div>
 
-            {paymentStatus === "success" && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-xs sm:text-sm text-green-600 dark:text-green-400 text-center"
+              {/* Pay Button - Compact */}
+              <button
+                disabled={isPaying || selectedPhotos.length === 0}
+                onClick={handlePayment}
+                className="group px-4 lg:px-6 py-2 h-full rounded-xl font-bold bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-500 disabled:opacity-60 disabled:cursor-not-allowed disabled:shadow-none transition-all duration-300 text-white shadow-lg hover:shadow-xl active:scale-95 text-xs lg:text-sm overflow-hidden whitespace-nowrap flex-shrink-0 min-w-[100px]"
               >
-                 Payment successful! Downloading photos...
-              </motion.p>
-            )}
+                {isPaying ? (
+                  <span className="flex items-center justify-center gap-1.5">
+                    <div className="w-4 h-4 border-2 border-white/80 border-t-white rounded-full animate-spin"></div>
+                    <span className="hidden lg:inline">Processing</span>
+                  </span>
+                ) : (
+                  <span className="relative z-10">
+                    Pay ₹{totalAmount}
+                  </span>
+                )}
+                <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+              </button>
+            </div>
 
-            {paymentStatus === "failed" && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-xs sm:text-sm text-red-600 dark:text-red-400 text-center"
-              >
-                Payment failed. Redirecting...
-              </motion.p>
+            {/* ✅ Compact Status - Inline */}
+            {paymentStatus && (
+              <div className={`flex items-center px-3 lg:px-4 min-w-[100px]`}>
+                {paymentStatus === "pending" && (
+                  <motion.span
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="text-xs font-semibold text-yellow-600 dark:text-yellow-400 flex items-center gap-1 px-2 py-1 bg-yellow-50/60 dark:bg-yellow-900/40 rounded-full border border-yellow-200/50 dark:border-yellow-800/50"
+                  >
+                    👆 UPI
+                  </motion.span>
+                )}
+                {paymentStatus === "success" && (
+                  <motion.span
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="text-xs font-semibold text-green-600 dark:text-green-400 flex items-center gap-1 px-2 py-1 bg-green-50/60 dark:bg-green-900/40 rounded-full border border-green-200/50 dark:border-green-800/50"
+                  >
+                    ✅ Done
+                  </motion.span>
+                )}
+                {paymentStatus === "failed" && (
+                  <motion.span
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="text-xs font-semibold text-red-600 dark:text-red-400 flex items-center gap-1 px-2 py-1 bg-red-50/60 dark:bg-red-900/40 rounded-full border border-red-200/50 dark:border-red-800/50"
+                  >
+                    ❌ Failed
+                  </motion.span>
+                )}
+              </div>
             )}
-          </div>
-        </motion.div>
+          </motion.div>
+        )}
       </div>
     </motion.div>
   );
