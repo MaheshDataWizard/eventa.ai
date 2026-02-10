@@ -10,7 +10,8 @@ const GalleryHeader = ({
   isPaying,
   paymentStatus,
   handlePayment,
-  user
+  user,
+  onDeleteSelected
 }) => {
   const navigate = useNavigate();
 
@@ -46,16 +47,27 @@ const GalleryHeader = ({
 
         {/* DASHBOARD BUTTON - Only for logged-in users */}
         {user && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => navigate('/dashboard')}
-            className="px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-semibold bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600 shadow-sm transition-all duration-200 text-sm sm:text-base whitespace-nowrap"
-          >
-            Go to Dashboard
-          </motion.button>
+          <div className="flex items-center gap-3">
+            <motion.button
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => navigate('/dashboard')}
+              className="px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-semibold bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600 shadow-sm transition-all duration-200 text-sm sm:text-base whitespace-nowrap"
+            >
+              Go to Dashboard
+            </motion.button>
+
+            {selectedPhotos.length > 0 && onDeleteSelected && (
+              <button
+                onClick={onDeleteSelected}
+                className="px-3 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 transition-colors text-sm"
+              >
+                Delete Selected ({selectedPhotos.length})
+              </button>
+            )}
+          </div>
         )}
 
         {!user && (

@@ -1,17 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
-const PhotoCardWithPayment = ({ photo, selected, onToggleSelect, onView }) => {
+const PhotoCardWithPayment = ({ photo, selected, onToggleSelect, onView, onDelete }) => {
   const [imgError, setImgError] = useState(false);
   const [imgSrc, setImgSrc] = useState(photo.url);
-  const [showInstructions, setShowInstructions] = useState(true);
-
-  // Hide instructions after 10 seconds
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowInstructions(false);
-    }, 10000);
-    return () => clearTimeout(timer);
-  }, []);
 
   // Handle image loading errors - fallback to original server URL if blob fails
   const handleImageError = () => {
@@ -67,19 +58,23 @@ const PhotoCardWithPayment = ({ photo, selected, onToggleSelect, onView }) => {
   <span className="whitespace-nowrap font-medium">{selected ? "✓ Selected" : "Select"}</span>
 </button>
 
-      </div>
+        {/* Delete button for owners/logged-in users */}
+        {onDelete && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(photo);
+            }}
+            title="Delete photo"
+            className="absolute top-2 right-2 bg-white/90 dark:bg-gray-800/90 rounded-full p-1 shadow-sm border border-gray-200/50 dark:border-gray-700/50 text-red-600 hover:bg-red-50 transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3" />
+            </svg>
+          </button>
+        )}
 
-      {/* ✅ YOUR EXACT INSTRUCTIONS STYLING */}
-      {showInstructions && (
-        <div className="mt-3 p-3 bg-linear-to-r from-red-50/80 to-orange-50/80 dark:from-red-900/30 dark:to-orange-900/30 border border-red-200/50 dark:border-red-800/50 rounded-xl backdrop-blur-sm text-center">
-          <p className="text-[11px] font-medium text-red-700 dark:text-red-300 leading-tight mb-1">
-            💡 Select photos → Pay ₹10 each → Download instantly!
-          </p>
-          <p className="text-[10px] text-red-600 dark:text-red-400 font-medium animate-pulse">
-            Click photo to select/deselect
-          </p>
-        </div>
-      )}
+      </div>
     </>
   );
 };

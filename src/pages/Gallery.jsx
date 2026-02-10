@@ -12,8 +12,9 @@ import { useAppContext } from "../context/AppContext";
 import { useGalleryData } from "../hooks/useGalleryData.js";
 import { usePayment } from "../hooks/usePayment.js";
 import { usePhotoViewer } from "../hooks/usePhotoViewer.js";
-import { ITEMS_PER_PAGE } from "../constants/gallery.js";
 import FullPageLoader from "../components/FullPageLoader.jsx";
+import axios from "axios";
+import toast from "react-hot-toast";
 
 const Gallery = () => {
   const { shareCode } = useParams();
@@ -21,11 +22,13 @@ const Gallery = () => {
   const { backendUrl, user } = useAppContext();
 
   const [selectedPhotos, setSelectedPhotos] = useState([]);
-  const [page, setPage] = useState(1);
   const [showLoginModal, setShowLoginModal] = useState(false);
 
   // ✅ PERFECT ROUTE DETECTION
   const isPrivateRoute = shareCode?.startsWith('private_') || false;
+  const [page, setPage] = useState(1);
+  const [refreshKey, setRefreshKey] = useState(0);
+
   const {
     photos,
     eventInfo,
@@ -33,8 +36,9 @@ const Gallery = () => {
     error,
     cacheStatus,
     preloadProgress,
-    routeType
-  } = useGalleryData(shareCode, backendUrl, isPrivateRoute);
+    routeType,
+    pagination,
+  } = useGalleryData(shareCode, backendUrl, isPrivateRoute, page, refreshKey);
 
   const {
     viewedIndex,
@@ -61,10 +65,74 @@ const Gallery = () => {
     );
   };
 
-  const currentPhotos = photos.slice(
-    (page - 1) * ITEMS_PER_PAGE,
-    page * ITEMS_PER_PAGE
-  );
+  // Interactive confirmation using react-hot-toast
+  const confirmToast = (message) => {
+    return new Promise((resolve) => {
+      const id = toast.custom(
+        (t) => (
+          <div className="max-w-sm w-full bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-3 flex flex-col gap-3">
+            <div className="text-sm text-gray-800 dark:text-gray-100 font-medium">{message}</div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                onClick={() => {
+                  toast.dismiss(t.id);
+                  resolve(false);
+                }}
+                className="px-3 py-1.5 rounded-md bg-gray-100 dark:bg-gray-700 text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  toast.dismiss(t.id);
+                  resolve(true);
+                }}
+                className="px-3 py-1.5 rounded-md bg-red-600 text-white text-sm"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        ),
+        { duration: Infinity }
+      );
+    });
+  };
+
+  const handleDeletePhotos = async (keys) => {
+    if (!user) {
+      setShowLoginModal(true);
+      return;
+    }
+
+    const ok = await confirmToast(`Delete ${keys.length} photo(s)? This cannot be undone.`);
+    if (!ok) return;
+
+    try {
+      await axios.delete(`${backendUrl}/api/images/bulk`, {
+        data: { keys },
+        withCredentials: true,
+      });
+      toast.success(`Deleted ${keys.length} photo(s)`);
+      // Clear selections that were deleted
+      setSelectedPhotos((prev) => prev.filter((p) => !keys.includes(p.key)));
+      // trigger refresh
+      setRefreshKey((k) => k + 1);
+    } catch (err) {
+      console.error(err);
+      toast.error(err.response?.data?.message || "Failed to delete photos");
+    }
+  };
+
+  const handleDeleteSingle = (photo) => {
+    return handleDeletePhotos([photo.key]);
+  };
+
+  const handleDeleteSelected = () => {
+    const keys = selectedPhotos.map((p) => p.key);
+    if (keys.length === 0) return;
+    return handleDeletePhotos(keys);
+  };
 
   /* ---------------- KEYBOARD NAVIGATION ---------------- */
   useEffect(() => {
@@ -221,6 +289,7 @@ const Gallery = () => {
         paymentStatus={paymentStatus}
         handlePayment={handlePayment}
         user={user}
+        onDeleteSelected={handleDeleteSelected}
       />
 
       {/* Gallery Grid */}
@@ -231,7 +300,7 @@ const Gallery = () => {
           transition={{ duration: 0.3 }}
           className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-2 sm:gap-3 md:gap-4"
         >
-          {currentPhotos.map((photo, index) => (
+          {photos.map((photo, index) => (
             <motion.div
               key={photo.key}
               initial={{ opacity: 0, scale: 0.9 }}
@@ -244,6 +313,7 @@ const Gallery = () => {
                 selected={selectedPhotos.some((p) => p.key === photo.key)}
                 onToggleSelect={() => toggleSelectPhoto(photo)}
                 onView={handleViewPhoto}
+                onDelete={user ? handleDeleteSingle : undefined}
               />
             </motion.div>
           ))}
@@ -251,7 +321,7 @@ const Gallery = () => {
       </div>
 
       {/* Pagination */}
-      {photos.length > ITEMS_PER_PAGE && (
+      {pagination && pagination.totalPages > 1 && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -259,8 +329,8 @@ const Gallery = () => {
           className="mt-8 sm:mt-10 flex justify-center"
         >
           <Pagination
-            currentPage={page}
-            totalPages={Math.ceil(photos.length / ITEMS_PER_PAGE)}
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
             onPageChange={setPage}
           />
         </motion.div>

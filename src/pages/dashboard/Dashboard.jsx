@@ -2,8 +2,7 @@ import React, { useState, lazy, Suspense } from "react";
 import axios from "axios";
 import { useAppContext } from "../../context/AppContext";
 
-import DashboardHeader from "./components/DashboardHeader";
-import DashboardTabs from "./components/DashboardTabs";
+import DashboardNavbar from "./components/DashboardNavbar";
 import FullPageLoader from "../../components/FullPageLoader";
 import Footer from "../../components/Footer"; // Your existing Footer component
 import CreateEventModal from "./events/CreateEventModal";
@@ -62,7 +61,12 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-black px-6 py-6 flex flex-col">
       <div className="flex-1">
-        <DashboardHeader user={user} logout={logout} events={events} />
+        <DashboardNavbar
+          user={user}
+          logout={logout}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+        />
 
 
         <Suspense fallback={<FullPageLoader />}>

@@ -15,7 +15,7 @@ import {
 } from "../utils/imageCache.js";
 import { ITEMS_PER_PAGE } from "../constants/gallery.js";
 
-export const useGalleryData = (shareCode, backendUrl, isPrivateRoute = false) => {
+export const useGalleryData = (shareCode, backendUrl, isPrivateRoute = false, page = 1, refreshKey = 0) => {
   const [photos, setPhotos] = useState([]);
   const [eventInfo, setEventInfo] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -23,13 +23,14 @@ export const useGalleryData = (shareCode, backendUrl, isPrivateRoute = false) =>
   const [cacheStatus, setCacheStatus] = useState("checking");
   const [preloadProgress, setPreloadProgress] = useState(0);
   const [routeType, setRouteType] = useState(null); // 'public' | 'private'
+  const [pagination, setPagination] = useState(null);
   const blobUrlRefs = useRef(new Map());
 
   // ✅ PERFECT ROUTE SELECTION
   const getGalleryUrl = (type) => {
     return type === 'private'
-      ? `${backendUrl}/api/public/private/${shareCode}`
-      : `${backendUrl}/api/public/gallery/${shareCode}`;
+      ? `${backendUrl}/api/public/private/${shareCode}?page=${page}&limit=${ITEMS_PER_PAGE}`
+      : `${backendUrl}/api/public/gallery/${shareCode}?page=${page}&limit=${ITEMS_PER_PAGE}`;
   };
 
   useEffect(() => {
@@ -46,34 +47,37 @@ export const useGalleryData = (shareCode, backendUrl, isPrivateRoute = false) =>
         setError(null);
         setRouteType(null);
 
-        // 1. TRY CACHE FIRST (instant)
-        const cachedData = await getCachedPhotos(shareCode);
-        if (cachedData) {
-          setEventInfo(cachedData.eventInfo);
-          setRouteType(cachedData.routeType || 'public');
+        // 1. TRY CACHE FIRST (instant) - only on initial load (page 1)
+        if (page === 1) {
+          const cachedData = await getCachedPhotos(shareCode);
+          if (cachedData) {
+            setEventInfo(cachedData.eventInfo);
+            setRouteType(cachedData.routeType || 'public');
+            setPagination(cachedData.pagination || null);
 
-          const photosWithBlobUrls = await Promise.all(
-            cachedData.photos.map(async (photo) => {
-              const originalUrl = photo.originalUrl || photo.url;
-              const blobUrl = await getCachedImageUrl(photo.key);
-              if (blobUrl) {
-                blobUrlRefs.current.set(photo.key, blobUrl);
-                return { ...photo, url: blobUrl, originalUrl, cached: true };
-              }
-              const newBlobUrl = await fetchAndCacheImage(originalUrl, photo.key, shareCode);
-              blobUrlRefs.current.set(photo.key, newBlobUrl);
-              return { ...photo, url: newBlobUrl, originalUrl, cached: false };
-            })
-          );
+            const photosWithBlobUrls = await Promise.all(
+              cachedData.photos.map(async (photo) => {
+                const originalUrl = photo.originalUrl || photo.url;
+                const blobUrl = await getCachedImageUrl(photo.key);
+                if (blobUrl) {
+                  blobUrlRefs.current.set(photo.key, blobUrl);
+                  return { ...photo, url: blobUrl, originalUrl, cached: true };
+                }
+                const newBlobUrl = await fetchAndCacheImage(originalUrl, photo.key, shareCode);
+                blobUrlRefs.current.set(photo.key, newBlobUrl);
+                return { ...photo, url: newBlobUrl, originalUrl, cached: false };
+              })
+            );
 
-          setPhotos(photosWithBlobUrls);
-          setCacheStatus("cached");
-          toast.success("Loaded from cache! ⚡", { duration: 2000 });
-          fetchFreshData(); // Background refresh
-          return;
+            setPhotos(photosWithBlobUrls);
+            setCacheStatus("cached");
+            toast.success("Loaded from cache! ⚡", { duration: 2000 });
+            fetchFreshData(); // Background refresh
+            return;
+          }
         }
 
-        // 2. NO CACHE: Smart route selection
+        // 2. NO CACHE or page > 1: Smart route selection
         setCacheStatus("fetching");
         
         let data;
@@ -128,12 +132,18 @@ export const useGalleryData = (shareCode, backendUrl, isPrivateRoute = false) =>
         }));
 
         setEventInfo(newEventInfo);
-        await cachePhotos(shareCode, newPhotos, newEventInfo);
+        setPagination(data.pagination || null);
+        
+        // Only cache on first page load
+        if (page === 1) {
+          await cachePhotos(shareCode, newPhotos, newEventInfo);
+        }
+        
         setPhotos(newPhotos);
         setCacheStatus("cached");
         setLoading(false);
 
-        // 4. Image caching pipeline
+        // 4. Image caching pipeline - only cache visible page
         toast.success("Loading images... 📱", { duration: 2000 });
         await cacheImages(newPhotos, shareCode);
 
@@ -154,9 +164,9 @@ export const useGalleryData = (shareCode, backendUrl, isPrivateRoute = false) =>
     };
 
     const cacheImages = async (newPhotos, shareCode) => {
-      const visiblePhotos = newPhotos.slice(0, ITEMS_PER_PAGE * 2);
+      // Cache all visible photos on this page
       const visibleWithBlobs = await Promise.all(
-        visiblePhotos.map(async (photo) => {
+        newPhotos.map(async (photo) => {
           const blobUrl = await fetchAndCacheImage(photo.url, photo.key, shareCode);
           blobUrlRefs.current.set(photo.key, blobUrl);
           return { ...photo, url: blobUrl, originalUrl: photo.url, cached: true };
@@ -172,40 +182,11 @@ export const useGalleryData = (shareCode, backendUrl, isPrivateRoute = false) =>
         return updated;
       });
 
-      // Preload remaining
-      const remainingPhotos = newPhotos.slice(ITEMS_PER_PAGE * 2);
-      if (remainingPhotos.length > 0) {
-        preloadImages(
-          remainingPhotos.map((p) => ({ key: p.key, url: p.url })),
-          shareCode,
-          (current, total) => setPreloadProgress(Math.round((current / total) * 100))
-        ).then((results) => {
-          setPhotos((prev) => {
-            const updated = [...prev];
-            results.forEach((result) => {
-              if (result.success) {
-                const index = updated.findIndex((p) => p.key === result.key);
-                if (index !== -1) {
-                  blobUrlRefs.current.set(result.key, result.url);
-                  updated[index] = {
-                    ...updated[index],
-                    url: result.url,
-                    originalUrl: updated[index].originalUrl || updated[index].url,
-                    cached: true,
-                  };
-                }
-              }
-            });
-            return updated;
-          });
-          setPreloadProgress(100);
-          toast.success("All images cached! 🎉", { duration: 2000 });
-        });
-      }
+      setPreloadProgress(100);
     };
 
     const fetchFreshData = async () => {
-      if (!routeType) return;
+      if (!routeType || page !== 1) return; // Only refresh on page 1
       try {
         const { data } = await axios.get(getGalleryUrl(routeType), { withCredentials: true });
         if (data.success) {
@@ -228,7 +209,7 @@ export const useGalleryData = (shareCode, backendUrl, isPrivateRoute = false) =>
     };
 
     if (shareCode) fetchGallery();
-  }, [shareCode, backendUrl, isPrivateRoute]);
+  }, [shareCode, backendUrl, isPrivateRoute, page, refreshKey]);
 
   useEffect(() => {
     return () => {
@@ -247,5 +228,6 @@ export const useGalleryData = (shareCode, backendUrl, isPrivateRoute = false) =>
     cacheStatus,
     preloadProgress,
     routeType,
+    pagination,
   };
 };
