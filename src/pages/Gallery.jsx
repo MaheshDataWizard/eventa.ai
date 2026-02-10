@@ -13,6 +13,7 @@ import { useGalleryData } from "../hooks/useGalleryData.js";
 import { usePayment } from "../hooks/usePayment.js";
 import { usePhotoViewer } from "../hooks/usePhotoViewer.js";
 import FullPageLoader from "../components/FullPageLoader.jsx";
+import ShareModal from "../components/gallery/ShareModal.jsx";
 import axios from "axios";
 import toast from "react-hot-toast";
 
@@ -23,6 +24,15 @@ const Gallery = () => {
 
   const [selectedPhotos, setSelectedPhotos] = useState([]);
   const [showLoginModal, setShowLoginModal] = useState(false);
+
+  /* ---------------- SHARE MODAL ---------------- */
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [photosToShare, setPhotosToShare] = useState([]);
+
+  const handleShare = (photos) => {
+    setPhotosToShare(photos);
+    setIsShareModalOpen(true);
+  };
 
   // ✅ PERFECT ROUTE DETECTION
   const isPrivateRoute = shareCode?.startsWith('private_') || false;
@@ -246,6 +256,7 @@ const Gallery = () => {
     );
   }
 
+  /* ---------------- SHARE MODAL ---------------- */
   /* ---------------- MAIN UI ---------------- */
   return (
     <div className="min-h-screen px-3 sm:px-6 py-6 bg-gray-50 dark:bg-gray-900 text-black dark:text-white relative">
@@ -290,6 +301,7 @@ const Gallery = () => {
         handlePayment={handlePayment}
         user={user}
         onDeleteSelected={handleDeleteSelected}
+        onShare={() => handleShare(selectedPhotos)}
       />
 
       {/* Gallery Grid */}
@@ -314,6 +326,7 @@ const Gallery = () => {
                 onToggleSelect={() => toggleSelectPhoto(photo)}
                 onView={handleViewPhoto}
                 onDelete={user ? handleDeleteSingle : undefined}
+                onShare={user ? () => handleShare([photo]) : undefined}
               />
             </motion.div>
           ))}
@@ -345,6 +358,14 @@ const Gallery = () => {
         toggleSelectPhoto={toggleSelectPhoto}
         closePhotoView={closePhotoView}
         showSwipeHint={showSwipeHint}
+      />
+
+      {/* Share Modal */}
+      <ShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        selectedPhotos={photosToShare}
+        eventUrl={window.location.href}
       />
 
       {/* Footer */}
