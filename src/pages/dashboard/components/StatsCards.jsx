@@ -54,9 +54,9 @@ const StatsCards = ({ events }) => {
           <p className="text-xs opacity-90 uppercase tracking-wide mb-3 text-center font-medium relative z-10">Total Earnings</p>
           <p className="text-3xl lg:text-4xl font-black text-center relative z-10">₹{loading ? "…" : totalEarnings}</p>
           <p className="text-sm text-center mt-2 opacity-80 relative z-10">   {!hasPayments && (
-            <p className="text-sm text-gray-500 mt-1">
+            <span className="text-sm text-gray-500 mt-1">
               Configure payments
-            </p>
+            </span>
           )}</p>
         </motion.div>
 
