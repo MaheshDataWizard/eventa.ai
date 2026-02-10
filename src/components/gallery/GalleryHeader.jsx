@@ -10,7 +10,9 @@ const GalleryHeader = ({
   isPaying,
   paymentStatus,
   handlePayment,
-  user
+  user,
+  onDeleteSelected,
+  onShare
 }) => {
   const navigate = useNavigate();
 
@@ -46,16 +48,39 @@ const GalleryHeader = ({
 
         {/* DASHBOARD BUTTON - Only for logged-in users */}
         {user && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => navigate('/dashboard')}
-            className="px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-semibold bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600 shadow-sm transition-all duration-200 text-sm sm:text-base whitespace-nowrap"
-          >
-            Go to Dashboard
-          </motion.button>
+          <div className="flex items-center gap-3">
+            <motion.button
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => navigate('/dashboard')}
+              className="px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg font-semibold bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600 shadow-sm transition-all duration-200 text-sm sm:text-base whitespace-nowrap"
+            >
+              Go to Dashboard
+            </motion.button>
+
+            {selectedPhotos.length > 0 && onShare && (
+              <button
+                onClick={onShare}
+                className="px-3 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors text-sm flex items-center gap-1"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+                Share
+              </button>
+            )}
+
+            {selectedPhotos.length > 0 && onDeleteSelected && (
+              <button
+                onClick={onDeleteSelected}
+                className="px-3 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 transition-colors text-sm"
+              >
+                Delete Selected ({selectedPhotos.length})
+              </button>
+            )}
+          </div>
         )}
 
         {!user && (

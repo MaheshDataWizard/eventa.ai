@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
+import { Link } from "react-router-dom";
 import EventCard from "./EventCard";
 
 const EventsSection = ({
@@ -7,6 +8,7 @@ const EventsSection = ({
   loading,
   setShowCreateEvent,
   onEventDelete,
+  limit,
 }) => {
   const [filterName, setFilterName] = useState("");
   const [filterDate, setFilterDate] = useState("");
@@ -63,6 +65,9 @@ const EventsSection = ({
     setFilterDate("");
     setQuickFilter("all");
   };
+
+  // ✂️ Limit events if prop is provided
+  const displayedEvents = limit ? filteredEvents.slice(0, limit) : filteredEvents;
 
   return (
     <motion.div
@@ -167,15 +172,29 @@ const EventsSection = ({
           No events match your selected filters.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredEvents.map((event) => (
-            <EventCard
-              key={event._id || event.id}
-              event={event}
-              onDelete={onEventDelete}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {displayedEvents.map((event) => (
+              <EventCard
+                key={event._id || event.id}
+                event={event}
+                onDelete={onEventDelete}
+              />
+            ))}
+          </div>
+
+          {/* View All Button */}
+          {limit && filteredEvents.length > limit && (
+            <div className="flex justify-center mt-10">
+              <Link
+                to="/dashboard/all-events"
+                className="px-8 py-3 mb-4 bg-black dark:bg-white text-white dark:text-black font-semibold rounded-xl hover:scale-105 transition-transform shadow-lg"
+              >
+                View All Events
+              </Link>
+            </div>
+          )}
+        </>
       )}
 
     </motion.div>
