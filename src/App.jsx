@@ -11,6 +11,7 @@ const Gallery = lazy(() => import("./pages/Gallery"));
 const PaymentSuccess = lazy(() =>
   import("./pages/dashboard/payments/PaymentSuccess")
 );
+const AllEventsPage = lazy(() => import("./pages/dashboard/events/AllEventsPage"));
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAppContext();
@@ -43,6 +44,14 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/all-events"
+            element={
+              <ProtectedRoute>
+                <AllEventsPage />
               </ProtectedRoute>
             }
           />

@@ -64,7 +64,6 @@ const Dashboard = () => {
       <div className="flex-1">
         <DashboardHeader user={user} logout={logout} events={events} />
 
-        <DashboardTabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
         <Suspense fallback={<FullPageLoader />}>
           {activeTab === "events" && (
@@ -73,6 +72,7 @@ const Dashboard = () => {
               loading={eventsLoading}
               setShowCreateEvent={setShowCreateEvent}
               onEventDelete={handleEventDelete}
+              limit={6}
             />
           )}
 
@@ -90,7 +90,7 @@ const Dashboard = () => {
       {showCreateEvent && (
         <CreateEventModal onClose={() => setShowCreateEvent(false)} />
       )}
-  
+
       {/* Your existing Footer component - Dashboard optimized */}
       <Footer
         theme="dark" // or whatever theme prop your Footer expects
