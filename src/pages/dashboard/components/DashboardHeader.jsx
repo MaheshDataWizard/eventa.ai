@@ -6,6 +6,7 @@ import ThemeToggleBtn from "../../../components/ThemeToggleBtn";
 import DeleteModal from "./DeleteModal";
 import { useDeleteProfile } from "../../../hooks/useDeleteProfile";
 
+
 const DashboardHeader = ({ user, events, logout }) => {
   const { theme, setTheme } = useAppContext();
   const [showMenu, setShowMenu] = useState(false);
