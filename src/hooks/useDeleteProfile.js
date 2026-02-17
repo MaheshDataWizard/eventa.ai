@@ -1,6 +1,6 @@
+import { api } from '../lib/api';
 import { useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { api } from '../lib/api';
 
 export const useDeleteProfile = (logout) => {
   const [deleteStep, setDeleteStep] = useState('closed');

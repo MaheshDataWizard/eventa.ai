@@ -40,6 +40,7 @@ const DashboardHeader = ({ user, events, logout }) => {
           </p>
         </div>
 
+
         <div className="flex items-center justify-between w-full gap-4 md:gap-4">
           <ThemeToggleBtn theme={theme} setTheme={setTheme} />
 
@@ -57,9 +58,8 @@ const DashboardHeader = ({ user, events, logout }) => {
                 {user?.name}
               </span>
               <svg
-                className={`w-4 h-4 transition-transform ${
-                  showMenu ? "rotate-180" : ""
-                } shrink-0 ml-1`}
+                className={`w-4 h-4 transition-transform ${showMenu ? "rotate-180" : ""
+                  } shrink-0 ml-1`}
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -129,7 +129,6 @@ const DashboardHeader = ({ user, events, logout }) => {
         </div>
       </div>
 
-      <StatsCards events={events} />
 
       <DeleteModal
         isOpen={deleteStep !== "closed"}
