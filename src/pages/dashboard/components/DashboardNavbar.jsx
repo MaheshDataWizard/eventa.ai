@@ -7,6 +7,7 @@ import { useDeleteProfile } from "../../../hooks/useDeleteProfile";
 
 const DashboardNavbar = ({ user, events, logout, activeTab, setActiveTab }) => {
   const { theme, setTheme } = useAppContext();
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
 
   const tabs = [
@@ -38,20 +39,20 @@ const DashboardNavbar = ({ user, events, logout, activeTab, setActiveTab }) => {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-0"
+        className="max-w-6xl mx-auto px-4 sm:px-6"
       >
         {/* Main Navbar */}
-        <div className="flex items-center justify-between py-6 mb-8">
+        <div className="flex items-center justify-between py-6">
           {/* Logo */}
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-2xl">
-              <span className="text-white font-bold text-xl">E</span>
+              <span className="text-white font-bold text-xs">E</span>
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-black dark:text-white">
+              <h1 className="hidden md:block text-xl md:text-2xl font-bold text-black dark:text-white">
                 Eventa.ai
               </h1>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <p className="hidden md:block text-sm text-gray-600 dark:text-gray-400">
                 Dashboard
               </p>
             </div>
@@ -60,23 +61,21 @@ const DashboardNavbar = ({ user, events, logout, activeTab, setActiveTab }) => {
           {/* Desktop Right Section */}
           <div className="hidden md:flex items-center gap-4">
             <ThemeToggleBtn theme={theme} setTheme={setTheme} />
-            
+
             {/* Profile Dropdown */}
             <div className="relative">
               <motion.button
-                onClick={() => setShowMenu(!showMenu)}
+                onClick={() => setShowProfileMenu(!showProfileMenu)}
                 className="flex items-center gap-2 px-4 py-2 text-black dark:text-white rounded-xl font-medium shadow-md border-2 border-black dark:border-white hover:scale-105 hover:border-indigo-500 transition-all duration-300"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <span className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold text-sm shrink-0">
-                  {user?.name?.charAt(0)?.toUpperCase()}
-                </span>
+
                 <span className="max-w-[100px] truncate hidden lg:inline">
                   {user?.name}
                 </span>
                 <svg
-                  className={`w-4 h-4 transition-transform ${showMenu ? "rotate-180" : ""} shrink-0`}
+                  className={`w-4 h-4 transition-transform ${showProfileMenu ? "rotate-180" : ""} shrink-0`}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -91,7 +90,7 @@ const DashboardNavbar = ({ user, events, logout, activeTab, setActiveTab }) => {
               </motion.button>
 
               <AnimatePresence>
-                {showMenu && (
+                {showProfileMenu && (
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95, y: -10 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -106,7 +105,7 @@ const DashboardNavbar = ({ user, events, logout, activeTab, setActiveTab }) => {
                     <div className="py-2">
                       <motion.button
                         onClick={() => {
-                          setShowMenu(false);
+                          setShowProfileMenu(false);
                           // Navigate to settings
                         }}
                         className="w-full text-left px-6 py-3 text-sm font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
@@ -116,7 +115,7 @@ const DashboardNavbar = ({ user, events, logout, activeTab, setActiveTab }) => {
                       </motion.button>
                       <motion.button
                         onClick={() => {
-                          setShowMenu(false);
+                          setShowProfileMenu(false);
                           logout();
                         }}
                         className="w-full text-left px-6 py-3 text-sm font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
@@ -127,7 +126,7 @@ const DashboardNavbar = ({ user, events, logout, activeTab, setActiveTab }) => {
                       <div className="border-t border-gray-100 dark:border-gray-700">
                         <motion.button
                           onClick={() => {
-                            setShowMenu(false);
+                            setShowProfileMenu(false);
                             openDeleteModal();
                           }}
                           className="w-full text-left px-6 py-3 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
@@ -143,16 +142,37 @@ const DashboardNavbar = ({ user, events, logout, activeTab, setActiveTab }) => {
             </div>
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <motion.button
-            onClick={() => setShowMenu(!showMenu)}
-            className="md:hidden p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-colors"
-            whileTap={{ scale: 0.9 }}
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </motion.button>
+          {/* Mobile Right Section */}
+          <div className="flex md:hidden items-center gap-3">
+            <ThemeToggleBtn theme={theme} setTheme={setTheme} />
+
+            {/* Mobile Profile Trigger */}
+            <motion.button
+              onClick={() => {
+                setShowProfileMenu(!showProfileMenu);
+                setShowMenu(false);
+              }}
+              className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-lg border border-white/20"
+              whileTap={{ scale: 0.9 }}
+            > <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+            </motion.button>
+
+            {/* Mobile Menu Toggle */}
+            <motion.button
+              onClick={() => {
+                setShowMenu(!showMenu);
+                setShowProfileMenu(false);
+              }}
+              className="p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-colors shadow-sm bg-white/50 dark:bg-gray-800/50"
+              whileTap={{ scale: 0.9 }}
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </motion.button>
+          </div>
         </div>
 
         {/* Tabs - Desktop */}
@@ -182,93 +202,120 @@ const DashboardNavbar = ({ user, events, logout, activeTab, setActiveTab }) => {
         </div>
       </motion.div>
 
-      {/* Mobile Tabs + Profile Menu */}
+      {/* Mobile Navigation Menu */}
       <AnimatePresence>
         {showMenu && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl w-full rounded-3xl p-6 border border-white/50 dark:border-gray-700/50 shadow-2xl mb-8"
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="md:hidden bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl w-[calc(100%-2rem)] mx-auto rounded-3xl p-6 border border-white/50 dark:border-gray-700/50 shadow-[0_20px_50px_rgba(0,0,0,0.2)] mb-8 overflow-hidden"
           >
-            {/* Mobile Tabs */}
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              {tabs.slice(0, 2).map((tab) => (
-                <motion.button
-                  key={tab.id}
-                  className={`py-4 px-6 rounded-2xl font-semibold text-base shadow-md ${tabClass(tab.id)}`}
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    setShowMenu(false);
-                  }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  {tab.label}
-                </motion.button>
-              ))}
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              {tabs.slice(2).map((tab) => (
-                <motion.button
-                  key={tab.id}
-                  className={`py-4 px-6 rounded-2xl font-semibold text-base shadow-md ${tabClass(tab.id)}`}
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    setShowMenu(false);
-                  }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  {tab.label}
-                </motion.button>
-              ))}
+            <div className="flex items-center gap-2 mb-6 text-gray-400 dark:text-gray-500 text-xs font-bold uppercase tracking-wider px-2">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
+              </svg>
+              Navigation
             </div>
 
-            {/* Profile Section in Mobile Menu */}
-            <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-              <div className="flex items-center gap-3 mb-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                <div className="w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold text-sm">
-                  {user?.name?.charAt(0)?.toUpperCase()}
-                </div>
-                <div>
-                  <p className="font-semibold text-gray-900 dark:text-white">{user?.name}</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 truncate">{user?.email}</p>
+            <div className="grid grid-cols-1 gap-3">
+              {tabs.map((tab) => (
+                <motion.button
+                  key={tab.id}
+                  className={`w-full py-4 px-6 rounded-2xl font-bold text-base transition-all duration-200 text-left flex items-center justify-between ${activeTab === tab.id
+                    ? "bg-indigo-500 text-white shadow-lg shadow-indigo-500/30"
+                    : "bg-gray-50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                    }`}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setShowMenu(false);
+                  }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  {tab.label}
+                  {activeTab === tab.id && (
+                    <motion.div layoutId="activeDot" className="w-2 h-2 bg-white rounded-full" />
+                  )}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile Profile Menu */}
+      <AnimatePresence>
+        {showProfileMenu && (
+          <div className="md:hidden px-4 mb-8">
+            <motion.div
+              initial={{ opacity: 0, y: -20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.95 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl w-full rounded-3xl p-6 border border-white/50 dark:border-gray-700/50 shadow-[0_20px_50px_rgba(0,0,0,0.2)]"
+            >
+              <div className="flex items-center gap-4 mb-6 p-4 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800/80 dark:to-gray-800/40 rounded-2xl border border-black/5 dark:border-white/5">
+
+                <div className="overflow-hidden">
+                  <p className="text-gray-900 dark:text-white text-xs truncate">{user?.name}</p>
+                  <p className="hidden md:block text-sm text-gray-500 dark:text-gray-400 truncate">{user?.email}</p>
                 </div>
               </div>
+
               <div className="space-y-2">
                 <motion.button
                   onClick={() => {
-                    setShowMenu(false);
+                    setShowProfileMenu(false);
                     // Navigate to settings
                   }}
-                  className="w-full text-left px-6 py-3 text-sm font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors"
-                  whileHover={{ x: 4 }}
+                  className="w-full text-left px-5 py-4 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-2xl transition-all flex items-center gap-3"
+                  whileTap={{ x: 4 }}
                 >
+                  <div className="hidden md:block w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                  </div>
                   Profile Settings
                 </motion.button>
+
                 <motion.button
                   onClick={() => {
-                    setShowMenu(false);
+                    setShowProfileMenu(false);
                     logout();
                   }}
-                  className="w-full text-left px-6 py-3 text-sm font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors"
-                  whileHover={{ x: 4 }}
+                  className="w-full text-left px-5 py-4 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-2xl transition-all flex items-center gap-3"
+                  whileTap={{ x: 4 }}
                 >
+                  <div className="hidden md:block w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1m0-11V7" />
+                    </svg>
+                  </div>
                   Logout
                 </motion.button>
-                <motion.button
-                  onClick={() => {
-                    setShowMenu(false);
-                    openDeleteModal();
-                  }}
-                  className="w-full text-left px-6 py-3 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-colors"
-                  whileHover={{ x: 4 }}
-                >
-                  Delete Profile
-                </motion.button>
+
+                <div className="pt-2">
+                  <motion.button
+                    onClick={() => {
+                      setShowProfileMenu(false);
+                      openDeleteModal();
+                    }}
+                    className="w-full text-left px-5 py-4 text-sm font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-2xl transition-all flex items-center gap-3"
+                    whileTap={{ x: 4 }}
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-600 dark:text-red-400">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </div>
+                    Delete Profile
+                  </motion.button>
+                </div>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
 
