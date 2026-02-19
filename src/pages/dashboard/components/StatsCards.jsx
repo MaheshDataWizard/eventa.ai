@@ -1,5 +1,6 @@
+import React from "react";
 import { useEarningsData } from "../../../hooks/useEarningsData";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 const StatsCards = ({ events = [] }) => {
   const totalEvents = events?.length || 0;
@@ -7,80 +8,103 @@ const StatsCards = ({ events = [] }) => {
   const { totalEarnings, loading } = useEarningsData();
   const hasPayments = totalEarnings > 0;
 
+  const cardData = [
+    {
+      label: "Total Events",
+      value: totalEvents,
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+      ),
+      gradient: "from-emerald-500 to-teal-600",
+      delay: 0.1,
+    },
+    {
+      label: "Public Galleries",
+      value: publicEvents,
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+      ),
+      gradient: "from-indigo-500 to-purple-600",
+      delay: 0.2,
+    },
+    {
+      label: "Total Earnings",
+      value: loading ? "…" : `₹${totalEarnings}`,
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3-1.343-3-3-3zM12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z" />
+        </svg>
+      ),
+      gradient: "from-orange-500 to-rose-500",
+      delay: 0.3,
+      extra: !hasPayments && !loading ? "Setup Payments" : null,
+    },
+  ];
+
   return (
-    <motion.section
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45 }}
-      className="max-w-7xl bg-gradient-to-br from-gray-900/80 to-black/80 dark:from-gray-900/90 dark:to-black/90 rounded-3xl p-2 shadow-2xl border border-white/5"
+      transition={{ duration: 0.5 }}
+      className="max-w-6xl mx-auto px-4 sm:px-6 mb-12"
     >
-      <div className="mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {cardData.map((card, idx) => (
           <motion.div
-            initial={{ scale: 0.98, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.05 }}
-            whileHover={{ scale: 1.01 }}
-            className="rounded-xl p-6 lg:p-8 bg-gradient-to-br from-emerald-700 to-emerald-500 text-white shadow-md border border-emerald-800/20 flex flex-col justify-center items-center h-36 md:h-40"
-            role="region"
-            aria-label="Total Events"
+            key={card.label}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: card.delay, duration: 0.4 }}
+            whileHover={{ y: -5, transition: { duration: 0.2 } }}
+            className="group relative overflow-hidden bg-white/70 dark:bg-gray-900/40 backdrop-blur-md rounded-3xl p-6 border border-gray-200/50 dark:border-white/10 shadow-xl"
           >
-            <div className="text-xs uppercase opacity-80 tracking-wide text-center font-semibold">
-              Total Events
-            </div>
-            <div className="mt-3 text-center">
-              <div className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-none">
-                {totalEvents.toLocaleString()}
-              </div>
-            </div>
-          </motion.div>
+            {/* Background Glow */}
+            <div className={`absolute -right-8 -top-8 w-32 h-32 bg-gradient-to-br ${card.gradient} opacity-10 blur-3xl group-hover:opacity-20 transition-opacity duration-500`} />
 
-          <motion.div
-            initial={{ scale: 0.98, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.12 }}
-            whileHover={{ scale: 1.01 }}
-            className="rounded-xl p-6 lg:p-8 bg-gradient-to-br from-indigo-700 to-blue-600 text-white shadow-md border border-blue-900/20 flex flex-col justify-center items-center h-36 md:h-40"
-            role="region"
-            aria-label="Public Galleries"
-          >
-            <div className="text-xs uppercase opacity-80 tracking-wide text-center font-semibold">
-              Public Galleries
-            </div>
-            <div className="mt-3 text-center">
-              <div className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-none">
-                {publicEvents.toLocaleString()}
+            <div className="relative flex flex-col h-full">
+              <div className="flex items-center justify-between mb-4">
+                <div className={`p-3 rounded-2xl bg-gradient-to-br ${card.gradient} text-white shadow-lg`}>
+                  {card.icon}
+                </div>
+                <div className="flex flex-col items-end">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">
+                    Live Status
+                  </span>
+                  <div className="flex items-center gap-1 mt-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="text-[10px] font-medium text-emerald-500">Active</span>
+                  </div>
+                </div>
               </div>
-            </div>
-          </motion.div>
 
-          <motion.div
-            initial={{ scale: 0.98, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.18 }}
-            whileHover={{ scale: 1.01 }}
-            className="rounded-xl p-6 lg:p-8 bg-gradient-to-br from-orange-600 to-rose-600 text-white shadow-md border border-orange-900/20 flex flex-col justify-center items-center h-36 md:h-40 relative overflow-hidden"
-            role="region"
-            aria-label="Total Earnings"
-          >
-            <div className="text-xs uppercase opacity-80 tracking-wide text-center font-semibold relative z-10">
-              Total Earnings
-            </div>
-            <div className="mt-3 text-center relative z-10">
-              <div className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-none">
-                ₹{loading ? "…" : totalEarnings}
+              <div>
+                <p className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-1">
+                  {card.label}
+                </p>
+                <h3 className="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white tracking-tight">
+                  {card.value}
+                </h3>
               </div>
-              {!hasPayments && (
-                <div className="mt-2 text-sm opacity-80">Configure payments</div>
+
+              {card.extra && (
+                <div className="mt-4 pt-4 border-t border-gray-100 dark:border-white/5">
+                  <span className="text-xs font-bold text-orange-500 hover:text-orange-600 transition-colors cursor-pointer flex items-center gap-1">
+                    {card.extra}
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </span>
+                </div>
               )}
             </div>
-            <div className="absolute inset-0 opacity-12 pointer-events-none bg-gradient-to-r from-white/0 via-white/6 to-white/0 transform -skew-x-12" />
           </motion.div>
-
-        </div>
+        ))}
       </div>
-    </motion.section>
+    </motion.div>
   );
 };
 
