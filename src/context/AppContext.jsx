@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import toast from "react-hot-toast"; // ✅ Added toast
+import toast from "react-hot-toast";
 
 export const AppContext = createContext();
 
@@ -27,6 +27,26 @@ export const AppContextProvider = ({ children }) => {
   const backendUrl =
     import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
 
+  /* ---------------- AXIOS INTERCEPTOR ---------------- */
+  useEffect(() => {
+    const interceptor = axios.interceptors.request.use(
+      (config) => {
+        const token = localStorage.getItem("token");
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
+      },
+      (error) => {
+        return Promise.reject(error);
+      }
+    );
+
+    return () => {
+      axios.interceptors.request.eject(interceptor);
+    };
+  }, []);
+
   /* ---------------- THEME ---------------- */
   useEffect(() => {
     localStorage.setItem("theme", theme);
@@ -36,19 +56,29 @@ export const AppContextProvider = ({ children }) => {
   /* ---------------- AUTH CHECK ---------------- */
   useEffect(() => {
     const checkAuth = async () => {
+      const token = localStorage.getItem("token");
+
       try {
         const { data } = await axios.get(
           `${backendUrl}/api/user/check-auth`,
-          { withCredentials: true }
+          {
+            withCredentials: true,
+            // Header is automatically added by interceptor if token exists in localStorage
+          }
         );
 
         if (data.success) {
           setUser(data.user);
         } else {
           setUser(null);
+          if (token) localStorage.removeItem("token");
         }
       } catch (error) {
         setUser(null);
+        // Only clear token if it was a 401 unauthorized
+        if (error.response?.status === 401) {
+          localStorage.removeItem("token");
+        }
       } finally {
         setLoading(false);
       }
@@ -70,7 +100,10 @@ export const AppContextProvider = ({ children }) => {
       }
     } catch (err) {
       console.error("Events fetch failed", err);
-      toast.error("Failed to load events");
+      // Only toast error if not a 401 (silently handle auth errors during background fetch)
+      if (err.response?.status !== 401) {
+        toast.error("Failed to load events");
+      }
     } finally {
       setEventsLoading(false);
     }
@@ -168,7 +201,7 @@ export const AppContextProvider = ({ children }) => {
 
     // 🌐 Global Event Actions
     fetchEvents,
-    toggleEventPrivacy,  // ✅ Fixed with toast + rollback
+    toggleEventPrivacy,
     handleEventDelete,
     createEvent,
     // app state
@@ -190,3 +223,4 @@ export const AppContextProvider = ({ children }) => {
 };
 
 export const useAppContext = () => useContext(AppContext);
+

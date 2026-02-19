@@ -61,6 +61,7 @@ export const useAuthHandlers = ({
 
         if (data.success) {
           toast.success("Login successful!");
+          localStorage.setItem("token", data.token); // ✅ Store token
           setUser(data.user);
           onClose();
           navigate("/dashboard", { replace: true });
@@ -103,6 +104,7 @@ export const useAuthHandlers = ({
 
         if (data.success) {
           toast.success("Login successful!");
+          localStorage.setItem("token", data.token); // ✅ Store token
           setUser(data.user);
           onClose();
           navigate("/dashboard", { replace: true });
@@ -139,6 +141,7 @@ export const useAuthHandlers = ({
 
         if (data.success) {
           toast.success("Account created successfully!");
+          localStorage.setItem("token", data.token); // ✅ Store token
           setUser(data.user);
           onClose();
           navigate("/dashboard", { replace: true });
@@ -288,6 +291,7 @@ export const useAuthHandlers = ({
 
         if (data.success) {
           toast.success("Account created successfully!");
+          localStorage.setItem("token", data.token); // ✅ Store token
           setUser(data.user);
           onClose();
           navigate("/dashboard", { replace: true });
