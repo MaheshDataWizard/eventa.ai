@@ -3,6 +3,7 @@ import axios from "axios";
 import { useAppContext } from "../../context/AppContext";
 
 import DashboardNavbar from "./components/DashboardNavbar";
+import StatsCards from "./components/StatsCards";
 import FullPageLoader from "../../components/FullPageLoader";
 import Footer from "../../components/Footer"; // Your existing Footer component
 import CreateEventModal from "./events/CreateEventModal";
@@ -67,18 +68,21 @@ const Dashboard = () => {
           activeTab={activeTab}
           setActiveTab={setActiveTab}
         />
+        <StatsCards events={events} />
 
 
         <Suspense fallback={<FullPageLoader />}>
           {activeTab === "events" && (
             <EventsSection
-              events={events}
-              loading={eventsLoading}
-              setShowCreateEvent={setShowCreateEvent}
-              onEventDelete={handleEventDelete}
-              limit={6}
+            events={events}
+            loading={eventsLoading}
+            setShowCreateEvent={setShowCreateEvent}
+            onEventDelete={handleEventDelete}
+            limit={6}
             />
           )}
+          
+                                    {/* Stats cards: quick overview */}
 
           {activeTab === "payments" && <PaymentsSection />}
 
