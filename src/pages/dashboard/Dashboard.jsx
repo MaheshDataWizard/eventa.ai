@@ -41,6 +41,7 @@ const Dashboard = () => {
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
+      localStorage.removeItem("token"); // ✅ Clear token on logout
       setUser(null);
       navigate("/", { replace: true });
     }
@@ -74,15 +75,15 @@ const Dashboard = () => {
         <Suspense fallback={<FullPageLoader />}>
           {activeTab === "events" && (
             <EventsSection
-            events={events}
-            loading={eventsLoading}
-            setShowCreateEvent={setShowCreateEvent}
-            onEventDelete={handleEventDelete}
-            limit={6}
+              events={events}
+              loading={eventsLoading}
+              setShowCreateEvent={setShowCreateEvent}
+              onEventDelete={handleEventDelete}
+              limit={6}
             />
           )}
-          
-                                    {/* Stats cards: quick overview */}
+
+          {/* Stats cards: quick overview */}
 
           {activeTab === "payments" && <PaymentsSection />}
 
