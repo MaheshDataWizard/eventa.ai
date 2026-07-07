@@ -11,6 +11,7 @@ import CreateEventModal from "./events/CreateEventModal";
 /* Lazy sections */
 const EventsSection = lazy(() => import("./events/EventsSection"));
 const PaymentsSection = lazy(() => import("./payments/PaymentsSection"));
+const SubscriptionPurchase = lazy(() => import("./payments/SubscriptionPurchase"));
 const PaymentSettings = lazy(() => import("./payments/PaymentSettings"));
 const EventSettings = lazy(() => import("./events/EventSettings"));
 
@@ -86,6 +87,8 @@ const Dashboard = () => {
           {/* Stats cards: quick overview */}
 
           {activeTab === "payments" && <PaymentsSection />}
+
+          {activeTab === "subscriptions" && <SubscriptionPurchase />}
 
           {activeTab === "settings" && <PaymentSettings />}
 

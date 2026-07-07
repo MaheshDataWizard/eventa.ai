@@ -4,7 +4,8 @@ const DashboardTabs = ({ activeTab, setActiveTab }) => {
   const tabs = [
     { id: "events", label: "Events" },
     { id: "event-settings", label: "Event Settings" },
-    { id: "payments", label: "Payments" },
+    { id: "payments", label: "Earnings" },
+    { id: "subscriptions", label: "Subscriptions" },
     { id: "settings", label: "Payment Config" },
   ];
 

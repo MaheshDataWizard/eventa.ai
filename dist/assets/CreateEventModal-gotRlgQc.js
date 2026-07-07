@@ -1,11 +1,11 @@
-import{u as y,a as h,r as v,j as e,m as f}from"./index-B7JmacnV.js";const N=({onClose:l})=>{const i=y(),{createEvent:c,eventsLoading:o}=h(),[a,d]=v.useState({eventName:"",eventDate:"",location:"",isPublic:!1}),r=`
+import{u as y,a as h,r as v,j as e}from"./index-BOMyZJwJ.js";import{m as f}from"./proxy-Crr9shRd.js";const j=({onClose:l})=>{const d=y(),{createEvent:c,eventsLoading:o}=h(),[a,i]=v.useState({eventName:"",eventDate:"",location:"",isPublic:!1}),r=`
     w-full px-3 py-2 sm:px-4 sm:py-2 
     rounded-xl border border-gray-300 dark:border-gray-700 
     dark:bg-gray-800 dark:text-white shadow-sm 
     text-sm sm:text-base
     focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
     transition-all duration-200
-  `,m=t=>{d({...a,eventDate:t})},s=t=>{const{name:n,value:b,type:g,checked:p}=t.target;d({...a,[n]:g==="checkbox"?p:b})},x=async t=>{t.preventDefault(),await c(a)&&(i("/dashboard"),l())},u=t=>t?new Date(t).toLocaleDateString("en-IN",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}):"";return e.jsx("div",{className:"fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50 px-4",children:e.jsxs(f.div,{initial:{opacity:0,scale:.9,y:30},animate:{opacity:1,scale:1,y:0},transition:{duration:.25},className:`\r
+  `,m=t=>{i({...a,eventDate:t})},s=t=>{const{name:n,value:b,type:g,checked:p}=t.target;i({...a,[n]:g==="checkbox"?p:b})},x=async t=>{t.preventDefault(),await c(a)&&(d("/dashboard"),l())},u=t=>t?new Date(t).toLocaleDateString("en-IN",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}):"";return e.jsx("div",{className:"fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50 px-4",children:e.jsxs(f.div,{initial:{opacity:0,scale:.9,y:30},animate:{opacity:1,scale:1,y:0},transition:{duration:.25},className:`\r
           w-full \r
           max-w-sm sm:max-w-md md:max-w-lg \r
           bg-white dark:bg-gray-900 \r
@@ -22,4 +22,4 @@ import{u as y,a as h,r as v,j as e,m as f}from"./index-B7JmacnV.js";const N=({on
                 flex-1 py-2.5 sm:py-3 px-4 rounded-xl font-semibold shadow-lg \r
                 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 \r
                 text-gray-800 dark:text-gray-200 transition-all duration-200 text-sm sm:text-base\r
-              `,children:"Cancel"})]})]})]})})};export{N as C};
+              `,children:"Cancel"})]})]})]})})};export{j as C};
